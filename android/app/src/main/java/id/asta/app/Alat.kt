@@ -86,6 +86,20 @@ object Alat {
             listOf("judul" to "Judul acara.", "mulai" to "Waktu mulai setempat, yyyy-MM-ddTHH:mm."),
             listOf("selesai" to "Waktu selesai, yyyy-MM-ddTHH:mm (bawaan: satu jam).", "lokasi" to "Lokasi acara.", "ingatkan_menit" to "Pengingat sekian menit sebelum acara (bawaan 10, isi 0 untuk tanpa pengingat).")))
         a.put(fn("hapus_acara", "Menghapus acara kalender. Pengguna diminta menyetujui dulu.", listOf("id" to "Nomor acara dari lihat_jadwal.")))
+        val periodeKet = "hari_ini, kemarin, minggu_ini, minggu_lalu, bulan_ini (bawaan), atau bulan_lalu."
+        val lembarKet = "Nama lembar di Asta Keuangan; kosong berarti semua lembar."
+        a.put(fn("keuangan_laporan", "Membaca laporan pengeluaran dari aplikasi Asta Keuangan: total, rata-rata per hari, perbandingan dengan periode sebelumnya, rincian per kategori, hari paling boros, dan pengeluaran terbesar. Satu-satunya sumber angka keuangan pengguna.",
+            emptyList(), listOf("periode" to periodeKet, "dari" to "Awal rentang kustom, yyyy-MM-dd (menggantikan periode).",
+                "sampai" to "Akhir rentang kustom, yyyy-MM-dd.", "lembar" to lembarKet)))
+        a.put(fn("keuangan_daftar", "Daftar pengeluaran satu per satu (maksimal 30 terbaru) dari Asta Keuangan, lengkap dengan nomornya.",
+            emptyList(), listOf("periode" to periodeKet, "dari" to "Awal rentang kustom, yyyy-MM-dd.", "sampai" to "Akhir rentang kustom, yyyy-MM-dd.", "lembar" to lembarKet)))
+        a.put(fn("keuangan_lembar", "Daftar lembar dan kategori yang ada di Asta Keuangan."))
+        a.put(fn("keuangan_catat", "Mencatat satu pengeluaran ke Asta Keuangan. Hanya atas permintaan langsung pengguna. Bisa dibatalkan dengan batalkan_terakhir.",
+            listOf("jumlah" to "Jumlah rupiah sebagai angka, misalnya 25000 untuk 25 ribu.", "kategori" to "Kategori, misalnya Makan, Transportasi, Belanja, Tagihan, Hiburan, Kesehatan, atau Lainnya."),
+            listOf("catatan" to "Keterangan singkat, misalnya nasi goreng.", "tanggal" to "yyyy-MM-dd; kosong berarti hari ini.",
+                "lembar" to "Nama lembar; kosong berarti lembar pertama.")))
+        a.put(fn("keuangan_ekspor", "Membuat berkas Excel dari seluruh data Asta Keuangan, satu sheet per lembar, disimpan di Unduhan/Asta Keuangan."))
+        a.put(fn("keuangan_buka", "Membuka aplikasi Asta Keuangan di layar pengguna."))
         a.put(fn("daftar_kontak", "Daftar nama kontak di Kontak Asta yang boleh ditelepon lewat WhatsApp."))
         a.put(fn("telepon_whatsapp", "Memulai panggilan WhatsApp ke kontak di Kontak Asta. Pengguna diminta menyetujui dulu. Tidak bisa mengakhiri panggilan.",
             listOf("nama" to "Nama kontak."), listOf("jenis" to "suara (bawaan) atau video.")))
@@ -139,6 +153,13 @@ object Alat {
             "tambah_acara" -> Kalender.tambah(ctx, args.optString("judul"), args.optString("mulai"), args.optString("selesai"),
                 args.optString("lokasi"), args.optString("ingatkan_menit"))
             "hapus_acara" -> Kalender.hapus(ctx, args.optString("id"))
+            "keuangan_laporan" -> Keuangan.laporan(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
+            "keuangan_daftar" -> Keuangan.daftar(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
+            "keuangan_lembar" -> Keuangan.lembar(ctx)
+            "keuangan_catat" -> Keuangan.catat(ctx, args.optString("jumlah"), args.optString("kategori"), args.optString("catatan"),
+                args.optString("tanggal"), args.optString("lembar"))
+            "keuangan_ekspor" -> Keuangan.ekspor(ctx)
+            "keuangan_buka" -> Keuangan.buka(ctx)
             "daftar_kontak" -> KontakAsta.daftarTeks(ctx)
             "telepon_whatsapp" -> KontakAsta.teleponWhatsApp(ctx, args.optString("nama"), args.optString("jenis").trim().lowercase(Locale.ROOT) == "video")
             "buat_file" -> Berkas.buat(ctx, args.optString("nama"), args.optString("isi"), args.optString("format"))
