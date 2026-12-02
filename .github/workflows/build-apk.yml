@@ -1,3 +1,4 @@
+
 name: Bangun APK Asta
 
 on:
@@ -5,6 +6,7 @@ on:
   push:
     paths:
       - 'android/**'
+      - 'keuangan/**'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -28,21 +30,36 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Bangun APK
+      - name: Bangun APK Asta
         working-directory: android
         run: gradle assembleDebug --no-daemon
 
-      - name: Simpan APK sebagai artefak
+      - name: Siapkan kunci tanda tangan Asta Keuangan
+        run: cp android/app/asta-debug.keystore keuangan/app/asta-debug.keystore
+
+      - name: Bangun APK Asta Keuangan
+        working-directory: keuangan
+        run: gradle assembleDebug --no-daemon
+
+      - name: Simpan APK Asta
         uses: actions/upload-artifact@v4
         with:
           name: Asta-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Terbitkan ke Releases (tautan unduh langsung)
+      - name: Simpan APK Asta Keuangan
+        uses: actions/upload-artifact@v4
+        with:
+          name: Asta-Keuangan-APK
+          path: keuangan/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Terbitkan ke Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Asta.apk
-          gh release view terbaru >/dev/null 2>&1 || gh release create terbaru --title "Asta (terbaru)" --notes "APK Asta terbaru, dibangun otomatis."
-          gh release upload terbaru Asta.apk --clobber
+          cp keuangan/app/build/outputs/apk/debug/app-debug.apk AstaKeuangan.apk
+          gh release view terbaru >/dev/null 2>&1 || gh release create terbaru --title "Asta (terbaru)" --notes "APK Asta dan Asta Keuangan terbaru."
+          gh release upload terbaru Asta.apk AstaKeuangan.apk --clobber
