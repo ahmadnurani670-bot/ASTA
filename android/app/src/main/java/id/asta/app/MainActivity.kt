@@ -44,6 +44,7 @@ class MainActivity : Activity(), Asta.Pendengar {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Notifikasi.siapkanSaluran(this)
+        Memori.jadwalkan(this)
 
         val akar = LinearLayout(this)
         akar.orientation = LinearLayout.VERTICAL
@@ -171,6 +172,7 @@ class MainActivity : Activity(), Asta.Pendengar {
         val suaraNyala = Setelan.bool(this, "suara", true)
         p.menu.add(0, 1, 0, "Catatan")
         p.menu.add(0, 7, 1, "Kalender")
+        p.menu.add(0, 8, 1, "Memori")
         p.menu.add(0, 2, 2, "Pengingat")
         p.menu.add(0, 3, 3, "Kontak")
         p.menu.add(0, 4, 4, "Izin")
@@ -181,6 +183,7 @@ class MainActivity : Activity(), Asta.Pendengar {
                 1 -> startActivity(Intent(this, CatatanActivity::class.java))
                 2 -> startActivity(Intent(this, PengingatActivity::class.java))
                 7 -> startActivity(Intent(this, KalenderActivity::class.java))
+                8 -> startActivity(Intent(this, MemoriActivity::class.java))
                 3 -> startActivity(Intent(this, KontakActivity::class.java))
                 4 -> startActivity(Intent(this, IzinActivity::class.java))
                 5 -> {

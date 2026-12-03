@@ -95,6 +95,15 @@ object Alat {
         a.put(fn("lampir_catatan_acara", "Menyematkan catatan teks pada acara di Kalender Asta, misalnya bahan rapat atau hal yang perlu dibawa.",
             listOf("id" to "Nomor acara dari lihat_jadwal.", "isi" to "Isi catatan."), listOf("judul" to "Judul catatan.")))
         a.put(fn("buka_kalender", "Membuka layar Kalender Asta (tampilan kotak), pada tanggal tertentu bila disebut.", emptyList(), listOf("tanggal" to "yyyy-MM-dd.")))
+        a.put(fn("simpan_memori", "Menyimpan satu hal penting tentang pengguna ke memori jangka panjang: preferensi, tugas yang berlangsung, atau fakta yang berguna di percakapan mendatang. Satu hal per memori, kalimat ringkas. Jangan simpan kata sandi, PIN, atau nomor kartu.",
+            listOf("isi" to "Isi memori, satu kalimat ringkas."), listOf("kategori" to "Preferensi, Tugas, atau Catatan (bawaan). Boleh kategori lain yang pendek.")))
+        a.put(fn("cari_memori", "Mencari di memori jangka panjang pengguna. Tanpa kata kunci, menampilkan yang terbaru.", emptyList(),
+            listOf("kata" to "Kata kunci topik.", "kategori" to "Batasi pada satu kategori.")))
+        a.put(fn("ubah_memori", "Memperbarui memori yang sudah ada, misalnya saat informasinya berubah. Isi hanya bagian yang berubah.", listOf("id" to "Nomor memori dari cari_memori."),
+            listOf("isi" to "Isi baru.", "kategori" to "Kategori baru.")))
+        a.put(fn("hapus_memori", "Menghapus satu memori. Pengguna diminta menyetujui dulu. Bisa dibatalkan dengan batalkan_terakhir.", listOf("id" to "Nomor memori dari cari_memori.")))
+        a.put(fn("ekspor_memori", "Membuat berkas teks arsip memori di Unduhan/Asta Memori. Tanpa bulan berarti semua memori; arsip bulan yang sudah berakhir juga dibuat otomatis.", emptyList(), listOf("bulan" to "yyyy-MM, misalnya 2026-11.")))
+        a.put(fn("buka_memori", "Membuka layar Memori Asta untuk melihat, menambah, atau mengubah memori."))
         val periodeKet = "hari_ini, kemarin, minggu_ini, minggu_lalu, bulan_ini (bawaan), atau bulan_lalu."
         val lembarKet = "Nama lembar di Asta Keuangan; kosong berarti semua lembar."
         a.put(fn("keuangan_laporan", "Membaca laporan pengeluaran dari aplikasi Asta Keuangan: total, rata-rata per hari, perbandingan dengan periode sebelumnya, rincian per kategori, hari paling boros, dan pengeluaran terbesar. Satu-satunya sumber angka keuangan pengguna.",
@@ -166,6 +175,12 @@ object Alat {
             "hapus_acara" -> KalenderAsta.hapus(ctx, args.optString("id"))
             "lampir_catatan_acara" -> KalenderAsta.lampirCatatan(ctx, args.optString("id"), args.optString("judul"), args.optString("isi"))
             "buka_kalender" -> KalenderAsta.buka(ctx, args.optString("tanggal"))
+            "simpan_memori" -> MemoriAsta.simpan(ctx, args.optString("kategori"), args.optString("isi"))
+            "cari_memori" -> MemoriAsta.cari(ctx, args.optString("kata"), args.optString("kategori"))
+            "ubah_memori" -> MemoriAsta.ubah(ctx, args.optString("id"), args.optString("kategori"), args.optString("isi"))
+            "hapus_memori" -> MemoriAsta.hapus(ctx, args.optString("id"))
+            "ekspor_memori" -> MemoriAsta.ekspor(ctx, args.optString("bulan"))
+            "buka_memori" -> MemoriAsta.buka(ctx)
             "keuangan_laporan" -> Keuangan.laporan(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_daftar" -> Keuangan.daftar(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_lembar" -> Keuangan.lembar(ctx)

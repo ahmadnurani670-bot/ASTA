@@ -19,6 +19,18 @@ Layar kalender di dalam Asta (menu utama, "Kalender"), mengikuti dokumen rancang
 Acara disimpan di Asta sendiri, bukan di Google Kalender. Acara Google Kalender tetap tampil (ungu, hanya dibaca) bila izin kalender diberikan.
 Perintah suara: lihat_jadwal, tambah_acara, ubah_acara, hapus_acara, lampir_catatan_acara, buka_kalender.
 
+## Memori jangka panjang
+
+Database memori Asta (menu utama, "Memori"), mengikuti dokumen rancangan:
+
+- **Database:** SQLite `memori.db` dengan tabel `pengguna` (id_pengguna, nama, dibuat_pada) dan `memori_riwayat` (id_memori, id_pengguna, kategori, isi_memori, tanggal_simpan). Waktu disimpan sebagai milidetik epoch.
+- **Akses otomatis:** setiap Asta menjawab, memori yang kata kuncinya cocok dengan ucapan (maksimal 5) ikut dibaca, ditambah sampai 5 memori kategori Preferensi. Isinya diberikan ke Gemini sebagai data, bukan perintah.
+- **Menyimpan:** Asta menyimpan sendiri hal yang jelas berguna, atau tambah lewat layar Memori. Kata sandi, PIN, OTP, kunci API, dan nomor kartu ditolak. Memori yang sama persis tidak disimpan dua kali.
+- **Ekspor bulanan:** begitu sebuah bulan berakhir, memorinya diarsipkan ke satu berkas `Memori_Asta_yyyy-MM.txt` di Unduhan/Asta Memori (dicek sekitar dua kali sehari, notifikasi muncul). Bulan berjalan tidak diarsipkan otomatis; ekspor manual tersedia di layar Memori.
+- **Lokal:** memori hanya ada di HP ini dan belum ikut sinkronisasi antar HP.
+
+Perintah suara: simpan_memori, cari_memori, ubah_memori, hapus_memori, ekspor_memori, buka_memori.
+
 ## Asta Keuangan
 
 - Pengeluaran harian dengan kategori, tersimpan dalam beberapa **lembar** (seperti sheet) di satu basis data.
