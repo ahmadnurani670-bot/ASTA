@@ -80,12 +80,21 @@ object Alat {
         a.put(fn("buka_aplikasi", "Membuka aplikasi lewat namanya. Hanya untuk aplikasi yang diizinkan.", listOf("nama" to "Nama aplikasi, misalnya WhatsApp.")))
         a.put(fn("kirim_teks_ke_aplikasi", "Menyiapkan teks di aplikasi lain lewat menu bagikan. Pengguna diminta menyetujui dan menekan kirim sendiri. Hanya untuk aplikasi tingkat 2 ke atas.",
             listOf("nama" to "Nama aplikasi tujuan.", "teks" to "Teks yang akan dikirim.")))
-        a.put(fn("lihat_jadwal", "Melihat acara di Google Kalender pengguna. Tanpa parameter, menampilkan 7 hari ke depan.", emptyList(),
-            listOf("dari" to "Awal rentang, yyyy-MM-ddTHH:mm.", "sampai" to "Akhir rentang, yyyy-MM-ddTHH:mm.")))
-        a.put(fn("tambah_acara", "Menambah acara ke Google Kalender pengguna. Periksa jadwal dulu dengan lihat_jadwal bila perlu.",
-            listOf("judul" to "Judul acara.", "mulai" to "Waktu mulai setempat, yyyy-MM-ddTHH:mm."),
-            listOf("selesai" to "Waktu selesai, yyyy-MM-ddTHH:mm (bawaan: satu jam).", "lokasi" to "Lokasi acara.", "ingatkan_menit" to "Pengingat sekian menit sebelum acara (bawaan 10, isi 0 untuk tanpa pengingat).")))
-        a.put(fn("hapus_acara", "Menghapus acara kalender. Pengguna diminta menyetujui dulu.", listOf("id" to "Nomor acara dari lihat_jadwal.")))
+        a.put(fn("lihat_jadwal", "Melihat acara di Kalender Asta pengguna (acara Google Kalender ikut tampil tetapi hanya dibaca). Tanpa parameter, menampilkan 7 hari ke depan. Setiap acara punya nomor.", emptyList(),
+            listOf("dari" to "Awal rentang, yyyy-MM-ddTHH:mm atau yyyy-MM-dd.", "sampai" to "Akhir rentang; kalau hanya tanggal, sampai akhir hari itu.")))
+        a.put(fn("tambah_acara", "Menambah acara ke Kalender Asta, lengkap dengan pengingat yang berbunyi seperti alarm. Periksa jadwal dulu dengan lihat_jadwal bila perlu.",
+            listOf("judul" to "Judul acara.", "mulai" to "Waktu mulai setempat, yyyy-MM-ddTHH:mm. Untuk acara seharian cukup yyyy-MM-dd."),
+            listOf("selesai" to "Waktu selesai, yyyy-MM-ddTHH:mm (bawaan: satu jam). Untuk acara seharian: tanggal terakhir.", "lokasi" to "Lokasi acara.",
+                "ingatkan_menit" to "Pengingat sekian menit sebelum acara (bawaan 10). Boleh beberapa, dipisah koma, misalnya 60,10. Isi tidak untuk tanpa pengingat.",
+                "catatan" to "Keterangan singkat pada acara.", "seharian" to "ya bila acara seharian.")))
+        a.put(fn("ubah_acara", "Mengubah acara di Kalender Asta, termasuk menjadwal ulang. Isi hanya bagian yang berubah; lama acara dijaga bila hanya mulai yang diganti. Tidak bisa untuk acara Google.",
+            listOf("id" to "Nomor acara dari lihat_jadwal."),
+            listOf("judul" to "Judul baru.", "mulai" to "Waktu mulai baru, yyyy-MM-ddTHH:mm. Tanggal saja berarti pindah hari dengan jam tetap.", "selesai" to "Waktu selesai baru.",
+                "lokasi" to "Lokasi baru.", "ingatkan_menit" to "Pengingat baru, menit sebelum acara, boleh beberapa dipisah koma.", "catatan" to "Keterangan baru.")))
+        a.put(fn("hapus_acara", "Menghapus acara Kalender Asta. Pengguna diminta menyetujui dulu. Bisa dibatalkan dengan batalkan_terakhir.", listOf("id" to "Nomor acara dari lihat_jadwal.")))
+        a.put(fn("lampir_catatan_acara", "Menyematkan catatan teks pada acara di Kalender Asta, misalnya bahan rapat atau hal yang perlu dibawa.",
+            listOf("id" to "Nomor acara dari lihat_jadwal.", "isi" to "Isi catatan."), listOf("judul" to "Judul catatan.")))
+        a.put(fn("buka_kalender", "Membuka layar Kalender Asta (tampilan kotak), pada tanggal tertentu bila disebut.", emptyList(), listOf("tanggal" to "yyyy-MM-dd.")))
         val periodeKet = "hari_ini, kemarin, minggu_ini, minggu_lalu, bulan_ini (bawaan), atau bulan_lalu."
         val lembarKet = "Nama lembar di Asta Keuangan; kosong berarti semua lembar."
         a.put(fn("keuangan_laporan", "Membaca laporan pengeluaran dari aplikasi Asta Keuangan: total, rata-rata per hari, perbandingan dengan periode sebelumnya, rincian per kategori, hari paling boros, dan pengeluaran terbesar. Satu-satunya sumber angka keuangan pengguna.",
@@ -149,10 +158,14 @@ object Alat {
             "daftar_aplikasi" -> Aksi.daftarDiizinkan(ctx)
             "buka_aplikasi" -> Aksi.buka(ctx, args.optString("nama"))
             "kirim_teks_ke_aplikasi" -> Aksi.kirimTeks(ctx, args.optString("nama"), args.optString("teks"))
-            "lihat_jadwal" -> Kalender.lihat(ctx, args.optString("dari"), args.optString("sampai"))
-            "tambah_acara" -> Kalender.tambah(ctx, args.optString("judul"), args.optString("mulai"), args.optString("selesai"),
-                args.optString("lokasi"), args.optString("ingatkan_menit"))
-            "hapus_acara" -> Kalender.hapus(ctx, args.optString("id"))
+            "lihat_jadwal" -> KalenderAsta.lihat(ctx, args.optString("dari"), args.optString("sampai"))
+            "tambah_acara" -> KalenderAsta.tambah(ctx, args.optString("judul"), args.optString("mulai"), args.optString("selesai"),
+                args.optString("lokasi"), args.optString("ingatkan_menit"), args.optString("catatan"), args.optString("seharian"))
+            "ubah_acara" -> KalenderAsta.ubah(ctx, args.optString("id"), args.optString("judul"), args.optString("mulai"), args.optString("selesai"),
+                args.optString("lokasi"), args.optString("ingatkan_menit"), args.optString("catatan"))
+            "hapus_acara" -> KalenderAsta.hapus(ctx, args.optString("id"))
+            "lampir_catatan_acara" -> KalenderAsta.lampirCatatan(ctx, args.optString("id"), args.optString("judul"), args.optString("isi"))
+            "buka_kalender" -> KalenderAsta.buka(ctx, args.optString("tanggal"))
             "keuangan_laporan" -> Keuangan.laporan(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_daftar" -> Keuangan.daftar(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_lembar" -> Keuangan.lembar(ctx)

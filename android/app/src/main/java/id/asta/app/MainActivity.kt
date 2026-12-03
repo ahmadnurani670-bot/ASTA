@@ -170,15 +170,17 @@ class MainActivity : Activity(), Asta.Pendengar {
         val p = PopupMenu(this, tMenu)
         val suaraNyala = Setelan.bool(this, "suara", true)
         p.menu.add(0, 1, 0, "Catatan")
-        p.menu.add(0, 2, 1, "Pengingat")
-        p.menu.add(0, 3, 2, "Kontak")
-        p.menu.add(0, 4, 3, "Izin")
-        p.menu.add(0, 5, 4, if (suaraNyala) "Matikan suara" else "Nyalakan suara")
-        p.menu.add(0, 6, 5, "Setelan")
+        p.menu.add(0, 7, 1, "Kalender")
+        p.menu.add(0, 2, 2, "Pengingat")
+        p.menu.add(0, 3, 3, "Kontak")
+        p.menu.add(0, 4, 4, "Izin")
+        p.menu.add(0, 5, 5, if (suaraNyala) "Matikan suara" else "Nyalakan suara")
+        p.menu.add(0, 6, 6, "Setelan")
         p.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> startActivity(Intent(this, CatatanActivity::class.java))
                 2 -> startActivity(Intent(this, PengingatActivity::class.java))
+                7 -> startActivity(Intent(this, KalenderActivity::class.java))
                 3 -> startActivity(Intent(this, KontakActivity::class.java))
                 4 -> startActivity(Intent(this, IzinActivity::class.java))
                 5 -> {

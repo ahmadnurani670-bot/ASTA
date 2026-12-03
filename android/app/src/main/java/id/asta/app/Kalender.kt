@@ -74,6 +74,45 @@ object Kalender {
         return hasil
     }
 
+    /** Acara Google Kalender dalam rentang, hanya untuk dibaca (sumber "google"). Kosong kalau izin baca belum diberikan. */
+    fun acaraGoogle(ctx: Context, awal: Long, akhir: Long): List<Acara> {
+        if (!izinBaca(ctx)) return emptyList()
+        val b = CalendarContract.Instances.CONTENT_URI.buildUpon()
+        ContentUris.appendId(b, awal)
+        ContentUris.appendId(b, akhir)
+        val proj = arrayOf(
+            CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END, CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY,
+        )
+        val hasil = ArrayList<Acara>()
+        try {
+            ctx.contentResolver.query(b.build(), proj, null, null, CalendarContract.Instances.BEGIN + " ASC")?.use { c ->
+                while (c.moveToNext() && hasil.size < 500) {
+                    val seharian = c.getInt(5) == 1
+                    var mulai = c.getLong(2)
+                    var selesai = c.getLong(3)
+                    if (seharian) {
+                        // Kalender Android menyimpan acara seharian dalam UTC; geser ke tengah malam lokal.
+                        val z = java.time.ZoneId.systemDefault()
+                        val tglMulai = java.time.Instant.ofEpochMilli(mulai).atZone(java.time.ZoneOffset.UTC).toLocalDate()
+                        val tglSelesai = java.time.Instant.ofEpochMilli(selesai).atZone(java.time.ZoneOffset.UTC).toLocalDate()
+                        mulai = Kisi.awalHari(tglMulai, z)
+                        selesai = Kisi.awalHari(if (tglSelesai.isAfter(tglMulai)) tglSelesai else tglMulai.plusDays(1), z)
+                    }
+                    hasil.add(
+                        Acara(
+                            "g" + c.getLong(0) + "-" + mulai, c.getString(1) ?: "(tanpa judul)", mulai, selesai, seharian,
+                            c.getString(4) ?: "", "", emptyList(), emptyList(), 0L, 0L, "google",
+                        )
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            // penyedia kalender bermasalah: tampilkan acara Asta saja
+        }
+        return hasil
+    }
+
     fun lihat(ctx: Context, dari: String, sampai: String): String {
         if (!izinBaca(ctx)) return BELUM
         val awal = if (dari.isBlank()) System.currentTimeMillis() else (Alarm.parseWaktu(dari) ?: return "Format waktu 'dari' tidak dikenali. Pakai yyyy-MM-ddTHH:mm.")

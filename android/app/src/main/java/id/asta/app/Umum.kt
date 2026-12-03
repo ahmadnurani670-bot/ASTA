@@ -115,3 +115,10 @@ fun Context.paramLebar(atas: Int = 8): LinearLayout.LayoutParams {
     p.topMargin = dp(atas)
     return p
 }
+
+/** Parameter untuk anak dalam baris horizontal yang berbagi lebar sama rata. */
+fun Context.paramBagi(kanan: Int = 8): LinearLayout.LayoutParams {
+    val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    p.rightMargin = dp(kanan)
+    return p
+}

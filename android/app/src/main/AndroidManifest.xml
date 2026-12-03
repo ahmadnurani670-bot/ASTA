@@ -73,6 +73,21 @@
         <activity android:name=".DiagnosaActivity" android:exported="false" />
         <activity android:name=".SinkronActivity" android:exported="false" />
         <activity android:name=".PengingatActivity" android:exported="false" />
+        <activity
+            android:name=".KalenderActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name=".AcaraActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- Membuka dokumen lampiran acara dengan aplikasi lain lewat izin URI sementara; tidak bisa dibaca aplikasi lain tanpa izin itu. -->
+        <provider
+            android:name=".LampiranProvider"
+            android:authorities="id.asta.app.lampiran"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <activity
             android:name=".BunyiActivity"

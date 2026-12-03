@@ -39,8 +39,8 @@ class SinkronActivity : Activity() {
 
         isi.addView(buatTeks("Sinkronisasi antar HP", 22f, Warna.CYAN, true))
         isi.addView(buatTeks(
-            "Yang disinkronkan: catatan, riwayat percakapan, Kontak Asta, dan setelan (nama, mode, kecepatan, model, suara). " +
-                "Tidak ikut: kunci API Gemini, alarm dan pengingat, serta pilihan khusus perangkat (gelembung, latar belakang).",
+            "Yang disinkronkan: catatan, riwayat percakapan, Kontak Asta, setelan (nama, mode, kecepatan, model, suara), dan acara Kalender Asta beserta lampirannya (dokumen sampai 512 KB). " +
+                "Pengingat acara dipasang ulang otomatis di tiap HP. Tidak ikut: kunci API Gemini, alarm dan pengingat biasa, serta pilihan khusus perangkat (gelembung, latar belakang).",
             13f, Warna.TEKS,
         ))
         isi.addView(buatTeks(

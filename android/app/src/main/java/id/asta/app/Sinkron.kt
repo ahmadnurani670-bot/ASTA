@@ -157,6 +157,7 @@ object Sinkron {
             .put("riwayat", Otak.ekspor(ctx))
             .put("kontak", KontakAsta.ekspor(ctx))
             .put("setelan", Setelan.ekspor(ctx))
+            .put("acara", GudangAcara.ekspor(ctx))
     }
 
     private fun terapkan(ctx: Context, g: JSONObject) {
@@ -173,9 +174,10 @@ object Sinkron {
         if (k != null) KontakAsta.impor(ctx, k.optLong("diubah", 0L), k.optJSONArray("daftar") ?: JSONArray())
         val s = g.optJSONObject("setelan")
         if (s != null) Setelan.impor(ctx, s.optLong("diubah", 0L), s.optJSONObject("nilai") ?: JSONObject())
+        GudangAcara.terapkan(ctx, g.optJSONArray("acara"))
     }
 
-    /** Aturan gabung: catatan per id (penghapusan menang), riwayat digabung menurut waktu, kontak dan setelan memakai yang terbaru. */
+    /** Aturan gabung: catatan per id (penghapusan menang), riwayat digabung menurut waktu, kontak dan setelan memakai yang terbaru, acara per id (hapus menang, selain itu yang terbaru diubah). */
     private fun gabung(a: JSONObject, b: JSONObject): JSONObject {
         val peta = LinkedHashMap<String, JSONObject>()
         for (sumber in listOf(a, b)) {
@@ -227,6 +229,7 @@ object Sinkron {
             .put("riwayat", JSONObject().put("lupa", lupa).put("isi", isiR))
             .put("kontak", terbaru("kontak"))
             .put("setelan", terbaru("setelan"))
+            .put("acara", GudangAcara.gabungJson(a.optJSONArray("acara"), b.optJSONArray("acara")))
     }
 
     // ---------- GitHub Gist ----------
