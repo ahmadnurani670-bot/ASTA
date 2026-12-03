@@ -104,6 +104,9 @@ object Alat {
         a.put(fn("hapus_memori", "Menghapus satu memori. Pengguna diminta menyetujui dulu. Bisa dibatalkan dengan batalkan_terakhir.", listOf("id" to "Nomor memori dari cari_memori.")))
         a.put(fn("ekspor_memori", "Membuat berkas teks arsip memori di Unduhan/Asta Memori. Tanpa bulan berarti semua memori; arsip bulan yang sudah berakhir juga dibuat otomatis.", emptyList(), listOf("bulan" to "yyyy-MM, misalnya 2026-11.")))
         a.put(fn("buka_memori", "Membuka layar Memori Asta untuk melihat, menambah, atau mengubah memori."))
+        a.put(fn("tanya_grup_ai", "Menanyakan sesuatu ke Grup AI, yaitu beberapa model AI lain dengan bidang berbeda (pemrograman, terjemahan, rangkuman, tulisan, penalaran). Tanpa anggota, yang bidangnya paling cocok dipilih otomatis. Pakai bila pengguna meminta pendapat atau bantuan model lain.",
+            listOf("pertanyaan" to "Pertanyaan atau tugas lengkap."), listOf("anggota" to "Nama anggota, atau semua untuk memanggil semua. Kosong untuk dipilih otomatis.")))
+        a.put(fn("buka_grup_ai", "Membuka layar Grup AI."))
         val periodeKet = "hari_ini, kemarin, minggu_ini, minggu_lalu, bulan_ini (bawaan), atau bulan_lalu."
         val lembarKet = "Nama lembar di Asta Keuangan; kosong berarti semua lembar."
         a.put(fn("keuangan_laporan", "Membaca laporan pengeluaran dari aplikasi Asta Keuangan: total, rata-rata per hari, perbandingan dengan periode sebelumnya, rincian per kategori, hari paling boros, dan pengeluaran terbesar. Satu-satunya sumber angka keuangan pengguna.",
@@ -181,6 +184,8 @@ object Alat {
             "hapus_memori" -> MemoriAsta.hapus(ctx, args.optString("id"))
             "ekspor_memori" -> MemoriAsta.ekspor(ctx, args.optString("bulan"))
             "buka_memori" -> MemoriAsta.buka(ctx)
+            "tanya_grup_ai" -> GrupAsta.tanya(ctx, args.optString("pertanyaan"), args.optString("anggota"))
+            "buka_grup_ai" -> GrupAsta.buka(ctx)
             "keuangan_laporan" -> Keuangan.laporan(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_daftar" -> Keuangan.daftar(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_lembar" -> Keuangan.lembar(ctx)

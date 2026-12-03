@@ -31,6 +31,17 @@ Database memori Asta (menu utama, "Memori"), mengikuti dokumen rancangan:
 
 Perintah suara: simpan_memori, cari_memori, ubah_memori, hapus_memori, ekspor_memori, buka_memori.
 
+## Grup AI
+
+Ruang obrolan di dalam Asta (menu utama, "Grup AI") berisi beberapa model sesuai bidangnya, tanpa Telegram:
+
+- **Anggota bawaan:** Asta (umum, memakai Gemini dan kunci yang sudah ada), Llama (pemrograman), Qwen (bahasa dan terjemahan), Mistral (rangkuman cepat), Gemma (menulis dan menyunting), DeepSeek (hitungan dan penalaran).
+- **Memanggil:** tulis `@Nama` (boleh beberapa), `@semua` untuk semua anggota, atau ketuk nama anggota di atas layar. Tanpa sebutan, anggota dengan bidang paling cocok dipilih otomatis. Saat semua dipanggil, anggota berikutnya membaca jawaban sebelumnya.
+- **Atur:** tambah, ubah, nonaktifkan, atau hapus anggota (nama, bidang, penyedia, model, peran), dan tombol Uji untuk mencoba satu anggota.
+- **Penyedia:** Llama, Qwen, Mistral, Gemma, dan DeepSeek lewat OpenRouter dengan satu kunci (Atur, Kunci OpenRouter). Nama model bisa diubah kapan saja; cek nama terbaru di openrouter.ai/models. Saat ini hanya Gemma yang bertanda gratis (`:free`); model lain berbayar per pemakaian.
+- **Perintah suara:** tanya_grup_ai, buka_grup_ai.
+- **Lokal:** anggota, percakapan, dan kunci OpenRouter hanya ada di HP ini dan tidak ikut sinkronisasi. Isi pesan grup dikirim ke OpenRouter dan penyedia modelnya. Anggota lain tidak punya alat Asta (alarm, kalender, dan sebagainya).
+
 ## Asta Keuangan
 
 - Pengeluaran harian dengan kategori, tersimpan dalam beberapa **lembar** (seperti sheet) di satu basis data.
