@@ -45,6 +45,8 @@ class MainActivity : Activity(), Asta.Pendengar {
         super.onCreate(savedInstanceState)
         Notifikasi.siapkanSaluran(this)
         Memori.jadwalkan(this)
+        val appCtx = applicationContext
+        Thread { PengingatTugas.selaraskan(appCtx) }.start()
 
         val akar = LinearLayout(this)
         akar.orientation = LinearLayout.VERTICAL
@@ -174,6 +176,7 @@ class MainActivity : Activity(), Asta.Pendengar {
         p.menu.add(0, 7, 1, "Kalender")
         p.menu.add(0, 8, 1, "Memori")
         p.menu.add(0, 9, 1, "Grup AI")
+        p.menu.add(0, 10, 1, "Tugas")
         p.menu.add(0, 2, 2, "Pengingat")
         p.menu.add(0, 3, 3, "Kontak")
         p.menu.add(0, 4, 4, "Izin")
@@ -186,6 +189,7 @@ class MainActivity : Activity(), Asta.Pendengar {
                 7 -> startActivity(Intent(this, KalenderActivity::class.java))
                 8 -> startActivity(Intent(this, MemoriActivity::class.java))
                 9 -> startActivity(Intent(this, GrupActivity::class.java))
+                10 -> startActivity(Intent(this, TugasActivity::class.java))
                 3 -> startActivity(Intent(this, KontakActivity::class.java))
                 4 -> startActivity(Intent(this, IzinActivity::class.java))
                 5 -> {

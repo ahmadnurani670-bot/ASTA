@@ -107,6 +107,20 @@ object Alat {
         a.put(fn("tanya_grup_ai", "Menanyakan sesuatu ke Grup AI, yaitu beberapa model AI lain dengan bidang berbeda (pemrograman, terjemahan, rangkuman, tulisan, penalaran). Tanpa anggota, yang bidangnya paling cocok dipilih otomatis. Pakai bila pengguna meminta pendapat atau bantuan model lain.",
             listOf("pertanyaan" to "Pertanyaan atau tugas lengkap."), listOf("anggota" to "Nama anggota, atau semua untuk memanggil semua. Kosong untuk dipilih otomatis.")))
         a.put(fn("buka_grup_ai", "Membuka layar Grup AI."))
+        a.put(fn("tambah_tugas", "Mencatat tugas (PR, tugas sekolah atau kuliah, pekerjaan) ke daftar Tugas. Prioritas diatur otomatis dari tenggat, dan pengingat bertahap dipasang: sehari setelah diberikan, sehari sebelum tenggat, dan sehari sebelum hari membawa bahan.",
+            listOf("judul" to "Nama tugas."),
+            listOf("kategori" to "Mata pelajaran atau kategori, misalnya Matematika.", "tenggat" to "Tenggat pengumpulan, yyyy-MM-dd atau hari ini, besok, lusa.",
+                "estimasi" to "Perkiraan waktu pengerjaan, misalnya 90 menit atau 2 jam.", "bahan" to "Alat atau bahan yang perlu dibawa.",
+                "hari_bawa" to "Tanggal alat atau bahan itu dibawa, yyyy-MM-dd.", "catatan" to "Catatan kecil.")))
+        a.put(fn("lihat_tugas", "Melihat daftar tugas menurut prioritas otomatis, lengkap dengan nomor, tenggat, dan perkiraan waktu. Tanpa parameter, hanya yang belum selesai.", emptyList(),
+            listOf("kategori" to "Batasi pada satu kategori.", "termasuk_selesai" to "ya untuk menyertakan tugas yang sudah selesai.")))
+        a.put(fn("selesaikan_tugas", "Menandai tugas selesai (dicentang), atau membukanya lagi. Pengingat tugas selesai dibatalkan.", listOf("id" to "Nomor tugas dari lihat_tugas, atau sebagian judulnya."),
+            listOf("belum" to "ya untuk membuka lagi tugas yang sudah selesai.")))
+        a.put(fn("ubah_tugas", "Mengubah tugas, termasuk memindah tenggat. Isi hanya bagian yang berubah.", listOf("id" to "Nomor tugas dari lihat_tugas."),
+            listOf("judul" to "Nama baru.", "kategori" to "Kategori baru.", "tenggat" to "Tenggat baru.", "estimasi" to "Perkiraan waktu baru.",
+                "bahan" to "Alat atau bahan baru.", "hari_bawa" to "Tanggal membawa baru.", "catatan" to "Catatan baru.")))
+        a.put(fn("hapus_tugas", "Menghapus tugas. Pengguna diminta menyetujui dulu. Bisa dibatalkan dengan batalkan_terakhir.", listOf("id" to "Nomor tugas dari lihat_tugas.")))
+        a.put(fn("buka_tugas", "Membuka layar daftar Tugas."))
         val periodeKet = "hari_ini, kemarin, minggu_ini, minggu_lalu, bulan_ini (bawaan), atau bulan_lalu."
         val lembarKet = "Nama lembar di Asta Keuangan; kosong berarti semua lembar."
         a.put(fn("keuangan_laporan", "Membaca laporan pengeluaran dari aplikasi Asta Keuangan: total, rata-rata per hari, perbandingan dengan periode sebelumnya, rincian per kategori, hari paling boros, dan pengeluaran terbesar. Satu-satunya sumber angka keuangan pengguna.",
@@ -186,6 +200,14 @@ object Alat {
             "buka_memori" -> MemoriAsta.buka(ctx)
             "tanya_grup_ai" -> GrupAsta.tanya(ctx, args.optString("pertanyaan"), args.optString("anggota"))
             "buka_grup_ai" -> GrupAsta.buka(ctx)
+            "tambah_tugas" -> TugasAsta.tambah(ctx, args.optString("judul"), args.optString("kategori"), args.optString("tenggat"), args.optString("estimasi"),
+                args.optString("bahan"), args.optString("hari_bawa"), args.optString("catatan"))
+            "lihat_tugas" -> TugasAsta.lihat(ctx, args.optString("kategori"), args.optString("termasuk_selesai"))
+            "selesaikan_tugas" -> TugasAsta.selesai(ctx, args.optString("id"), args.optString("belum"))
+            "ubah_tugas" -> TugasAsta.ubah(ctx, args.optString("id"), args.optString("judul"), args.optString("kategori"), args.optString("tenggat"),
+                args.optString("estimasi"), args.optString("bahan"), args.optString("hari_bawa"), args.optString("catatan"))
+            "hapus_tugas" -> TugasAsta.hapus(ctx, args.optString("id"))
+            "buka_tugas" -> TugasAsta.buka(ctx)
             "keuangan_laporan" -> Keuangan.laporan(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_daftar" -> Keuangan.daftar(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_lembar" -> Keuangan.lembar(ctx)
