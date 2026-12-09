@@ -3,6 +3,7 @@ package id.asta.app
 import android.content.Context
 import android.content.Intent
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 
 /** Alat suara untuk daftar tugas. Jawabannya teks siap sampaikan. */
@@ -97,4 +98,72 @@ object TugasAsta {
     }
 
     fun buka(ctx: Context): String = Pembuka.buka(ctx, Intent(ctx, TugasActivity::class.java), "Tugas")
+
+    fun bukaStatistik(ctx: Context): String = Pembuka.buka(ctx, Intent(ctx, StatistikActivity::class.java), "Statistik")
+
+    /** periode: minggu (bawaan), bulan, atau tahun. [lalu] "ya" untuk periode sebelumnya. */
+    fun statistik(ctx: Context, periode: String, lalu: String): String {
+        val jenis = when (periode.trim().lowercase(Locale.ROOT)) {
+            "", "minggu", "mingguan", "pekan" -> JenisPeriode.MINGGU
+            "bulan", "bulanan" -> JenisPeriode.BULAN
+            "tahun", "tahunan" -> JenisPeriode.TAHUN
+            else -> return "Periode tidak dikenali. Pilih minggu, bulan, atau tahun."
+        }
+        val zona = ZoneId.systemDefault()
+        var r = StatistikAturan.rentang(jenis, LocalDate.now())
+        if (lalu.trim().lowercase(Locale.ROOT) in listOf("ya", "true", "iya", "y", "1")) r = StatistikAturan.geser(r, -1)
+        val sel = GudangTugas.riwayat(ctx)
+        val ada = GudangTugas.semua(ctx)
+        return StatistikAturan.ringkas(StatistikAturan.hitung(r, sel, ada, zona), StatistikAturan.hitung(StatistikAturan.geser(r, -1), sel, ada, zona))
+    }
+
+    /** Gambaran hari ini yang menyatukan kalender, tugas, mentor, dan statistik singkat. */
+    fun ringkasanHari(ctx: Context): String {
+        val zona = ZoneId.systemDefault()
+        val hariIni = LocalDate.now()
+        val sb = StringBuilder("Ringkasan hari ini, " + TugasAturan.tanggalPendek(hariIni) + ":\n")
+
+        val awal = Kisi.awalHari(hariIni, zona)
+        val akhir = Kisi.awalHari(hariIni.plusDays(1), zona)
+        val acara = try {
+            AcaraAturan.dalamRentang(GudangAcara.semua(ctx) + Kalender.acaraGoogle(ctx, awal, akhir), awal, akhir).sortedBy { it.mulai }
+        } catch (e: Exception) {
+            emptyList()
+        }
+        if (acara.isEmpty()) sb.append("Acara: tidak ada.\n")
+        else sb.append("Acara: ").append(acara.take(6).joinToString("; ") { (if (it.seharian) "seharian " else Kisi.jam(it.mulai, zona).replace(':', '.') + " ") + it.judul }).append(".\n")
+
+        val tugas = GudangTugas.semua(ctx)
+        val belum = tugas.filter { !it.selesai }
+        val telat = belum.count { TugasAturan.prioritas(it, hariIni) == Prioritas.LEWAT }
+        val hariIniTenggat = MentorAturan.desak(tugas, hariIni)
+        if (belum.isEmpty()) sb.append("Tugas: semua sudah selesai.\n")
+        else {
+            sb.append("Tugas: ").append(belum.size).append(" belum selesai")
+            if (telat > 0) sb.append(", ").append(telat).append(" terlambat")
+            if (hariIniTenggat.isNotEmpty()) sb.append(", ").append(hariIniTenggat.size).append(" bertenggat hari ini")
+            sb.append(".\n")
+            for (t in TugasAturan.urutkan(belum, hariIni).take(5)) sb.append("- ").append(TugasAturan.baris(t, hariIni)).append('\n')
+            val total = hariIniTenggat.sumOf { it.estimasiMenit }
+            if (total > 0) sb.append("Perkiraan pengerjaan tugas bertenggat hari ini: ").append(TugasAturan.formatEstimasi(total)).append(".\n")
+        }
+        val sel = GudangTugas.riwayat(ctx)
+        val minggu = StatistikAturan.hitung(StatistikAturan.rentang(JenisPeriode.MINGGU, hariIni), sel, tugas, zona)
+        sb.append("Minggu ini selesai ").append(minggu.selesai).append(" tugas")
+        minggu.persenTepat?.let { sb.append(", ").append(it).append("% tepat waktu") }
+        sb.append(".\nMode Mentor: ").append(MentorAturan.labelInterval(Mentor.interval(ctx))).append('.')
+        return sb.toString()
+    }
+
+    fun aturMentor(ctx: Context, jam: String): String {
+        val t = jam.trim().lowercase(Locale.ROOT)
+        if (t.isEmpty()) return "Mode Mentor sekarang " + MentorAturan.labelInterval(Mentor.interval(ctx)) + "."
+        if (t !in listOf("1", "2", "mati", "off", "0", "tidak", "1 jam", "2 jam")) return "Pilihan tidak dikenali. Pilih 1, 2, atau mati."
+        val n = MentorAturan.interval(t)
+        val lama = Mentor.interval(ctx)
+        Mentor.simpanInterval(ctx, n)
+        Alat.catatUrung("mode mentor") { Mentor.simpanInterval(ctx, lama) }
+        CatatanAsta.tulis(ctx, "Mengatur Mode Mentor: " + MentorAturan.labelInterval(n))
+        return "Mode Mentor diatur " + MentorAturan.labelInterval(n) + (if (n > 0) ", hanya pukul 08.00 sampai 21.00 pada hari tenggat tugas yang belum selesai." else ".")
+    }
 }

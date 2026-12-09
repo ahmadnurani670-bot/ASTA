@@ -43,7 +43,8 @@ object KalenderAsta {
         if (akhir <= awal) return "Rentang waktu tidak valid."
         val asta = AcaraAturan.dalamRentang(GudangAcara.semua(ctx), awal, akhir)
         val google = AcaraAturan.dalamRentang(Kalender.acaraGoogle(ctx, awal, akhir), awal, akhir)
-        val semua = (asta + google).sortedBy { it.mulai }
+        val tugas = AcaraAturan.dalamRentang(TugasKalender.acara(ctx, zona), awal, akhir)
+        val semua = (asta + google + tugas).sortedBy { it.mulai }
         if (semua.isEmpty()) return "Tidak ada acara pada rentang itu."
         val teks = semua.take(30).joinToString("\n") { waktuAcara(ctx, it) }
         return if (semua.size > 30) teks + "\n(" + (semua.size - 30) + " acara lagi tidak ditampilkan)" else teks
@@ -81,6 +82,7 @@ object KalenderAsta {
     private fun acaraAtauGalat(ctx: Context, id: String): Pair<Acara?, String?> {
         val bersih = id.trim().removePrefix("#").lowercase(Locale.ROOT)
         if (bersih.isEmpty()) return null to "Nomor acara kosong."
+        if (bersih.startsWith("t") && bersih.drop(1).all { it.isDigit() } && bersih.length > 1) return null to "Itu tenggat tugas. Ubah lewat ubah_tugas atau selesaikan_tugas."
         if (bersih.startsWith("g") && bersih.length > 6) return null to "Itu acara Google Kalender dan hanya bisa diubah di aplikasi Google Kalender."
         val a = GudangAcara.cari(ctx, bersih)
         if (a == null) {

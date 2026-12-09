@@ -72,7 +72,7 @@ class KalenderActivity : Activity(), KisiKalender.Pendengar {
         kisi.pendengar = this
         isi.addView(kisi, paramLebar(8))
 
-        isi.addView(buatTeks("Biru: acara Asta. Ungu: Google Kalender (hanya dibaca).", 11f, Warna.REDUP), paramLebar(4))
+        isi.addView(buatTeks("Biru: acara Asta. Kuning: tenggat tugas. Ungu: Google Kalender (hanya dibaca).", 11f, Warna.REDUP), paramLebar(4))
         if (checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
             isi.addView(buatTeks("Acara Google Kalender belum tampil. Izinkan kalender lewat Setelan Asta kalau ingin melihatnya di sini.", 11f, Warna.AMBER))
         }
@@ -136,7 +136,8 @@ class KalenderActivity : Activity(), KisiKalender.Pendengar {
         Thread {
             val asta = GudangAcara.semua(app)
             val google = Kalender.acaraGoogle(app, Kisi.awalHari(dari, zona), Kisi.awalHari(sampai.plusDays(1), zona))
-            val hasil = Kisi.petaHari(asta + google, dari, sampai, zona)
+            val tugas = TugasKalender.acara(app, zona)
+            val hasil = Kisi.petaHari(asta + google + tugas, dari, sampai, zona)
             runOnUiThread {
                 if (g == generasi && !isFinishing) {
                     peta = hasil
@@ -161,10 +162,11 @@ class KalenderActivity : Activity(), KisiKalender.Pendengar {
         val k = LinearLayout(this)
         k.orientation = LinearLayout.HORIZONTAL
         k.gravity = Gravity.CENTER_VERTICAL
-        k.background = kotak(Warna.PERMUKAAN, 12, if (a.milikAsta) Warna.GARIS else Warna.UNGU_TUA)
+        val tugas = TugasKalender.adalahTugas(a)
+        k.background = kotak(Warna.PERMUKAAN, 12, if (tugas) Warna.AMBER else if (a.milikAsta) Warna.GARIS else Warna.UNGU_TUA)
         k.setPadding(dp(14), dp(10), dp(14), dp(10))
 
-        val waktu = buatTeks(Kisi.waktuSingkat(a, dipilih, zona), 13f, if (a.milikAsta) Warna.CYAN else Warna.UNGU, true)
+        val waktu = buatTeks(Kisi.waktuSingkat(a, dipilih, zona), 13f, if (tugas) Warna.AMBER else if (a.milikAsta) Warna.CYAN else Warna.UNGU, true)
         k.addView(waktu, LinearLayout.LayoutParams(dp(92), -2))
 
         val kanan = LinearLayout(this)
@@ -173,12 +175,12 @@ class KalenderActivity : Activity(), KisiKalender.Pendengar {
         val rincian = ArrayList<String>()
         if (a.lokasi.isNotBlank()) rincian.add(a.lokasi)
         if (a.lampiran.isNotEmpty()) rincian.add(a.lampiran.size.toString() + " lampiran")
-        if (!a.milikAsta) rincian.add("Google Kalender")
+        if (tugas) rincian.add("Tugas") else if (!a.milikAsta) rincian.add("Google Kalender")
         if (rincian.isNotEmpty()) kanan.addView(buatTeks(rincian.joinToString(" - "), 12f, Warna.REDUP))
         k.addView(kanan, LinearLayout.LayoutParams(0, -2, 1f))
 
         k.setOnClickListener {
-            if (a.milikAsta) bukaForm(a.id) else rincianGoogle(a)
+            if (tugas) startActivity(Intent(this, TugasActivity::class.java)) else if (a.milikAsta) bukaForm(a.id) else rincianGoogle(a)
         }
         return k
     }

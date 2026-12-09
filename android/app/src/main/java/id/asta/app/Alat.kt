@@ -121,6 +121,12 @@ object Alat {
                 "bahan" to "Alat atau bahan baru.", "hari_bawa" to "Tanggal membawa baru.", "catatan" to "Catatan baru.")))
         a.put(fn("hapus_tugas", "Menghapus tugas. Pengguna diminta menyetujui dulu. Bisa dibatalkan dengan batalkan_terakhir.", listOf("id" to "Nomor tugas dari lihat_tugas.")))
         a.put(fn("buka_tugas", "Membuka layar daftar Tugas."))
+        a.put(fn("statistik_produktivitas", "Statistik produktivitas dari tugas yang diselesaikan: jumlah selesai, ketepatan waktu, kecepatan pengerjaan rata-rata, jam dan hari paling aktif, dan perbandingan dengan periode sebelumnya.", emptyList(),
+            listOf("periode" to "minggu (bawaan), bulan, atau tahun.", "lalu" to "ya untuk periode sebelumnya.")))
+        a.put(fn("ringkasan_hari", "Ringkasan hari ini yang menyatukan acara kalender, tugas menurut prioritas, tenggat hari ini, statistik minggu ini, dan Mode Mentor. Pakai untuk 'ada apa hari ini' atau 'apa yang harus kukerjakan'."))
+        a.put(fn("atur_mentor", "Mengatur Mode Mentor yang mengingatkan lebih sering saat tenggat tugas tinggal hari ini dan belum selesai. Tanpa parameter, menampilkan pengaturan sekarang.", emptyList(),
+            listOf("jam" to "1 (tiap satu jam), 2 (tiap dua jam), atau mati.")))
+        a.put(fn("buka_statistik", "Membuka layar Statistik produktivitas."))
         val periodeKet = "hari_ini, kemarin, minggu_ini, minggu_lalu, bulan_ini (bawaan), atau bulan_lalu."
         val lembarKet = "Nama lembar di Asta Keuangan; kosong berarti semua lembar."
         a.put(fn("keuangan_laporan", "Membaca laporan pengeluaran dari aplikasi Asta Keuangan: total, rata-rata per hari, perbandingan dengan periode sebelumnya, rincian per kategori, hari paling boros, dan pengeluaran terbesar. Satu-satunya sumber angka keuangan pengguna.",
@@ -208,6 +214,10 @@ object Alat {
                 args.optString("estimasi"), args.optString("bahan"), args.optString("hari_bawa"), args.optString("catatan"))
             "hapus_tugas" -> TugasAsta.hapus(ctx, args.optString("id"))
             "buka_tugas" -> TugasAsta.buka(ctx)
+            "statistik_produktivitas" -> TugasAsta.statistik(ctx, args.optString("periode"), args.optString("lalu"))
+            "ringkasan_hari" -> TugasAsta.ringkasanHari(ctx)
+            "atur_mentor" -> TugasAsta.aturMentor(ctx, args.optString("jam"))
+            "buka_statistik" -> TugasAsta.bukaStatistik(ctx)
             "keuangan_laporan" -> Keuangan.laporan(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_daftar" -> Keuangan.daftar(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_lembar" -> Keuangan.lembar(ctx)

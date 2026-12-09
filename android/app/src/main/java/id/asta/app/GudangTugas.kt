@@ -98,6 +98,7 @@ object GudangTugas {
                 val baru = ubah(isi.daftar[n])
                 isi.daftar[n] = baru
                 tulis(ctx, isi)
+                catatRiwayat(ctx, baru)
                 baru
             }
         }
@@ -129,10 +130,65 @@ object GudangTugas {
             if (isi.daftar.none { it.id == t.id }) {
                 isi.daftar.add(t)
                 tulis(ctx, Isi(maxOf(isi.berikut, t.id + 1), isi.daftar))
+                catatRiwayat(ctx, t)
             }
         }
         PengingatTugas.selaraskan(ctx)
     }
+
+    // ---------- riwayat penyelesaian (untuk statistik) ----------
+
+    private fun berkasRiwayat(ctx: Context) = File(ctx.applicationContext.filesDir, "tugas_riwayat.json")
+
+    private fun daripada(t: Tugas) = Selesaian(t.id, t.judul, t.kategori, t.diberi, t.tenggat, t.estimasiMenit, t.selesaiPada, t.dibuat)
+
+    private fun bacaRiwayat(ctx: Context): LinkedHashMap<Int, Selesaian> {
+        val hasil = LinkedHashMap<Int, Selesaian>()
+        val f = berkasRiwayat(ctx)
+        if (!f.exists()) {
+            // Pertama kali: ambil tugas yang sudah selesai sebelum fitur statistik ada.
+            for (t in baca(ctx).daftar) if (t.selesai && t.selesaiPada > 0) hasil[t.id] = daripada(t)
+            return hasil
+        }
+        try {
+            val ja = JSONArray(f.readText(Charsets.UTF_8))
+            for (i in 0 until ja.length()) {
+                val x = ja.getJSONObject(i)
+                val id = x.getInt("id")
+                hasil[id] = Selesaian(
+                    id, x.optString("judul"), x.optString("kategori"), tanggal(x.optString("diberi")) ?: LocalDate.now(), tanggal(x.optString("tenggat")),
+                    x.optInt("estimasi", 0), x.optLong("selesaiPada", 0), x.optLong("dibuat", 0),
+                )
+            }
+        } catch (e: Exception) {
+            // berkas rusak: pakai yang sempat terbaca
+        }
+        return hasil
+    }
+
+    private fun tulisRiwayat(ctx: Context, peta: Map<Int, Selesaian>) {
+        val ja = JSONArray()
+        for (s in peta.values) {
+            ja.put(
+                JSONObject().put("id", s.id).put("judul", s.judul).put("kategori", s.kategori).put("diberi", s.diberi.toString())
+                    .put("tenggat", s.tenggat?.toString() ?: "").put("estimasi", s.estimasiMenit).put("selesaiPada", s.selesaiPada).put("dibuat", s.dibuat),
+            )
+        }
+        berkasRiwayat(ctx).writeText(ja.toString(), Charsets.UTF_8)
+    }
+
+    /** Menyimpan catatan penyelesaian bila tugas selesai, atau menghapusnya bila dibuka lagi. Catatan tidak dihapus saat tugasnya dihapus. */
+    private fun catatRiwayat(ctx: Context, t: Tugas) {
+        try {
+            val peta = bacaRiwayat(ctx)
+            if (t.selesai && t.selesaiPada > 0) peta[t.id] = daripada(t) else peta.remove(t.id)
+            tulisRiwayat(ctx, peta)
+        } catch (e: Exception) {
+            // statistik boleh kurang satu catatan; tugas tidak boleh gagal disimpan karenanya
+        }
+    }
+
+    fun riwayat(ctx: Context): List<Selesaian> = synchronized(kunci) { bacaRiwayat(ctx).values.toList() }
 
     fun kategoriAda(ctx: Context): List<String> = semua(ctx).map { it.kategori }.filter { it.isNotBlank() }.distinct().sorted()
 }
@@ -200,5 +256,6 @@ object PengingatTugas {
                 // gagal memasang pengingat tidak boleh membuat penyimpanan tugas ikut gagal
             }
         }
+        Mentor.pasang(app)
     }
 }

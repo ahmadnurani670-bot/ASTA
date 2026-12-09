@@ -21,6 +21,7 @@ class TugasActivity : Activity() {
     private lateinit var daftar: LinearLayout
     private lateinit var barisKategori: LinearLayout
     private lateinit var ringkas: TextView
+    private lateinit var tombolMentor: android.widget.Button
     private var saring: String? = null
     private var generasi = 0
     private var semua: List<Tugas> = emptyList()
@@ -49,6 +50,12 @@ class TugasActivity : Activity() {
         atas.addView(buatTeks("Tugas", 22f, Warna.CYAN, true), LinearLayout.LayoutParams(0, -2, 1f))
         atas.addView(buatTombol("+ Tugas", true) { bukaForm(null) })
         isi.addView(atas)
+        val alat = LinearLayout(this)
+        alat.addView(buatTombol("Statistik") { startActivity(android.content.Intent(this, StatistikActivity::class.java)) }, paramBagi(8))
+        tombolMentor = buatTombol("") { gantiMentor() }
+        alat.addView(tombolMentor, paramBagi(0))
+        isi.addView(alat, paramLebar(8))
+        segarkanMentor()
         ringkas = buatTeks("", 12f, Warna.REDUP)
         isi.addView(ringkas)
         isi.addView(buatTeks("Prioritas diatur otomatis dari tenggat. Pengingat: sehari setelah tugas diberikan, sehari sebelum tenggat, dan sehari sebelum hari membawa bahan.", 11f, Warna.REDUP))
@@ -67,6 +74,28 @@ class TugasActivity : Activity() {
         muat()
         val app = applicationContext
         Thread { PengingatTugas.selaraskan(app) }.start()
+    }
+
+    private fun segarkanMentor() {
+        tombolMentor.text = "Mentor: " + MentorAturan.labelInterval(Mentor.interval(this))
+    }
+
+    /** Memutar pilihan mentor: tiap 1 jam, tiap 2 jam, mati. */
+    private fun gantiMentor() {
+        val baru = when (Mentor.interval(this)) { 1 -> 2; 2 -> 0; else -> 1 }
+        val app = applicationContext
+        Thread { Mentor.simpanInterval(app, baru) }.start()
+        Setelan.simpanTeks(this, "mentor_jam", if (baru == 0) "mati" else baru.toString())
+        segarkanMentor()
+        Toast.makeText(
+            this,
+            when (baru) {
+                0 -> "Mentor dimatikan."
+                2 -> "Mentor mengingatkan tiap 2 jam saat tenggat tugas tinggal hari ini."
+                else -> "Mentor mengingatkan tiap 1 jam saat tenggat tugas tinggal hari ini."
+            },
+            Toast.LENGTH_LONG,
+        ).show()
     }
 
     private fun muat() {

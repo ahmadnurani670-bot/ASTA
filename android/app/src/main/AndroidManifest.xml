@@ -78,6 +78,10 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false" />
         <activity
+            android:name=".StatistikActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <activity
             android:name=".TugasActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false"
@@ -133,6 +137,7 @@
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".PersetujuanReceiver" android:exported="false" />
+        <receiver android:name=".MentorReceiver" android:exported="false" />
 
         <receiver
             android:name=".BootReceiver"

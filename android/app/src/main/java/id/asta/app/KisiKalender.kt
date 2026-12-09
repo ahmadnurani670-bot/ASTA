@@ -110,7 +110,7 @@ class KisiKalender(ctx: Context) : View(ctx) {
         return matriks[b][k]
     }
 
-    private fun warnaAcara(a: Acara): Int = if (a.milikAsta) Warna.CYAN else Warna.UNGU
+    private fun warnaAcara(a: Acara): Int = if (a.sumber == "tugas") Warna.AMBER else if (a.milikAsta) Warna.CYAN else Warna.UNGU
 
     override fun onDraw(c: Canvas) {
         super.onDraw(c)

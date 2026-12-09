@@ -163,7 +163,7 @@ object Kisi {
         return "#" + a.id + " " + a.judul + ", " + waktu +
             (if (a.lokasi.isNotBlank()) ", di " + a.lokasi else "") +
             (if (pustaka > 0) ", " + pustaka + " lampiran" else "") +
-            (if (!a.milikAsta) " [Google, hanya baca]" else "")
+            (if (a.sumber == "tugas") " [tenggat tugas]" else if (!a.milikAsta) " [Google, hanya baca]" else "")
     }
 
     /** Selisih waktu dalam kata: "sekarang", "10 menit lagi", "2 jam lagi", "besok". */
