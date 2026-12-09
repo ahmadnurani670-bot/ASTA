@@ -42,6 +42,18 @@ Ruang obrolan di dalam Asta (menu utama, "Grup AI") berisi beberapa model sesuai
 - **Perintah suara:** tanya_grup_ai, buka_grup_ai.
 - **Lokal:** anggota, percakapan, dan kunci OpenRouter hanya ada di HP ini dan tidak ikut sinkronisasi. Isi pesan grup dikirim ke OpenRouter dan penyedia modelnya. Anggota lain tidak punya alat Asta (alarm, kalender, dan sebagainya).
 
+## Tugas
+
+Daftar tugas seperti To-Do list (menu utama, "Tugas"), mengikuti dokumen rancangan:
+
+- **Pencatatan:** centang untuk tugas selesai, kategori atau mata pelajaran (bisa disaring), dan catatan kecil. Tiap tugas bisa punya catatan alat atau bahan yang perlu dibawa beserta hari membawanya.
+- **Prioritas otomatis dari tenggat:** terlambat, mendesak (hari ini atau besok), tinggi (2-3 hari), sedang (4-7 hari), rendah (lebih jauh), atau tanpa tenggat. Tugas yang perkiraannya 3 jam atau lebih dan tenggatnya dalam seminggu naik satu tingkat.
+- **Pengingat bertahap:** sehari setelah tugas diberikan (08.00), sehari sebelum tenggat (08.00), dan sehari sebelum hari membawa bahan (17.00). Pengingat berbunyi dengan layar alarm Asta yang sama dan dibatalkan otomatis bila tugas dicentang atau dihapus.
+- **Estimasi pengerjaan:** perkiraan waktu per tugas (misalnya 90, 2 jam, 1,5 jam), ikut tampil di daftar dan pengingat.
+- **Lokal:** tugas hanya ada di HP ini dan belum ikut sinkronisasi antar HP.
+
+Perintah suara: tambah_tugas, lihat_tugas, selesaikan_tugas, ubah_tugas, hapus_tugas, buka_tugas.
+
 ## Asta Keuangan
 
 - Pengeluaran harian dengan kategori, tersimpan dalam beberapa **lembar** (seperti sheet) di satu basis data.
