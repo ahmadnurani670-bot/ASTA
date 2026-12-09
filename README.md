@@ -54,6 +54,13 @@ Daftar tugas seperti To-Do list (menu utama, "Tugas"), mengikuti dokumen rancang
 
 Perintah suara: tambah_tugas, lihat_tugas, selesaikan_tugas, ubah_tugas, hapus_tugas, buka_tugas.
 
+### Statistik produktivitas dan Mode Mentor
+
+- **Statistik** (layar Tugas, tombol "Statistik"): rekap per minggu, bulan, dan tahun dengan grafik batang tugas selesai, persen tepat waktu, kecepatan pengerjaan rata-rata (dari tugas diberikan sampai dicentang), jam dan hari paling aktif, kategori terbanyak, dan perbandingan dengan periode sebelumnya. Catatan penyelesaian disimpan terpisah, jadi statistik tidak hilang saat tugas selesai dibersihkan dari daftar. "Waktu aktif" dihitung dari kapan tugas dicentang, bukan dari lamanya aplikasi dibuka.
+- **Mode Mentor Proaktif:** saat tenggat tugas tinggal hari ini (sisa waktu kurang dari sehari) dan belum selesai, Asta mengirim notifikasi tiap 1 jam (atau 2 jam, atau mati; tombol "Mentor" di layar Tugas). Dikendalikan: hanya pukul 08.00 sampai 21.00, satu notifikasi gabungan, nadanya makin tegas saat waktu menipis, memuat perkiraan total pengerjaan dan sisa jadwal kalender hari itu, dan ada tombol "Sudah selesai". Berhenti sendiri begitu semua tugas hari itu dicentang. Berupa notifikasi biasa, bukan alarm berbunyi.
+- **Integrasi:** tenggat tugas tampil di Kalender sebagai acara seharian berwarna kuning; mentor membaca kalender; centang tugas memperbarui statistik, pengingat, dan mentor sekaligus.
+- Perintah suara: statistik_produktivitas, ringkasan_hari (acara, tugas, tenggat, statistik, dan mentor sekaligus), atur_mentor, buka_statistik.
+
 ## Asta Keuangan
 
 - Pengeluaran harian dengan kategori, tersimpan dalam beberapa **lembar** (seperti sheet) di satu basis data.
