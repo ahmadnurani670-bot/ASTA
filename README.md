@@ -4,6 +4,7 @@ Automated Support Test Assistance
 ## Aplikasi
 
 - `android/` : Asta, asisten pribadi (suara, alarm, kalender, dan seterusnya).
+- `kebiasaan/` : Asta Kebiasaan, pelacak kebiasaan yang berdiri sendiri. Asta bisa membaca, mencentang, dan menambah kebiasaan lewat suara.
 - `keuangan/` : Asta Keuangan, aplikasi pencatat pengeluaran yang berdiri sendiri. Asta bisa membaca dan merangkum datanya.
 
 ## Kalender Asta
@@ -85,3 +86,22 @@ Contoh perintah: "pengeluaran minggu ini berapa?", "catat makan siang 25 ribu", 
 
 GitHub Actions membangun kedua APK dan menerbitkannya di Releases (`Asta.apk` dan `AstaKeuangan.apk`).
 Secara lokal: `cd keuangan && gradle assembleDebug`.
+
+
+## Asta Kebiasaan
+
+Aplikasi terpisah (`kebiasaan/`, paket `id.asta.kebiasaan`) dengan pola yang sama seperti Asta Keuangan.
+
+- **Hari ini**: daftar kebiasaan per hari dengan centang, dikelompokkan per kategori (Kesehatan, Produktivitas, Pengembangan diri, atau kategori sendiri).
+- **Kalender**: riwayat centang per bulan, bisa disaring per kebiasaan; ketuk tanggal untuk rincian dan catatan.
+- **Statistik**: grafik keberhasilan 14 hari atau 8 minggu, persen 30 hari dan streak tiap kebiasaan.
+- **Streak**: hanya hari berjadwal yang dihitung; hari yang memang tidak dijadwalkan tidak memutus streak. Kebiasaan "N kali seminggu" dihitung per minggu.
+- **Jadwal fleksibel**: setiap hari, hari tertentu (misalnya Sen-Rab-Jum), atau N kali seminggu.
+- **Pengingat harian**: satu notifikasi per jam pengingat, hanya untuk kebiasaan yang jatuh tempo dan belum dicentang, dengan tombol "Sudah". Memakai alarm tidak presisi, jadi bisa terlambat beberapa menit.
+- **Catatan harian**: per tanggal, dengan masukan suara lewat layanan pengenal suara bawaan ponsel (bahasa Indonesia).
+- Data hanya ada di ponsel (SQLite lokal), tidak disinkronkan.
+
+Asta memakai `ContentResolver.call()` ke `id.asta.kebiasaan.data`; Penyedia memeriksa nama paket dan tanda tangan pemanggil.
+Izin di layar Izin Asta untuk "Asta Kebiasaan": **tingkat 1** membaca, **tingkat 2** mencentang, menambah kebiasaan, dan menulis catatan.
+Alat Gemini: `kebiasaan_hari_ini`, `kebiasaan_centang`, `kebiasaan_tambah`, `kebiasaan_streak`, `kebiasaan_statistik`, `kebiasaan_catatan`, `kebiasaan_buka`.
+Build lokal: `cd kebiasaan && gradle assembleDebug`. Kedua aplikasi harus dipasang dari build yang sama (kunci tanda tangan sama).

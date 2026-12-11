@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Penyedia perlu melihat paket Asta untuk memeriksa nama paket dan tanda tangannya (visibilitas paket Android 11+).
+         Pengenal suara diperlukan untuk memeriksa apakah ada layanan speech-to-text di ponsel. -->
+    <queries>
+        <package android:name="id.asta.app" />
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/TemaKebiasaan"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".KalenderActivity" android:exported="false" />
+        <activity android:name=".StatistikActivity" android:exported="false" />
+        <activity android:name=".CatatanActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".KebiasaanActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pintu data untuk Asta. Penyedia sendiri memeriksa paket dan tanda tangan pemanggil. -->
+        <provider
+            android:name=".Penyedia"
+            android:authorities="id.asta.kebiasaan.data"
+            android:exported="true" />
+
+        <receiver
+            android:name=".PengingatReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
