@@ -141,6 +141,22 @@ object Alat {
                 "lembar" to "Nama lembar; kosong berarti lembar pertama.")))
         a.put(fn("keuangan_ekspor", "Membuat berkas Excel dari seluruh data Asta Keuangan, satu sheet per lembar, disimpan di Unduhan/Asta Keuangan."))
         a.put(fn("keuangan_buka", "Membuka aplikasi Asta Keuangan di layar pengguna."))
+        a.put(fn("kebiasaan_hari_ini", "Membaca kebiasaan di Asta Kebiasaan untuk satu hari: mana yang sudah dan belum dicentang, beserta streak. Satu-satunya sumber data kebiasaan pengguna.",
+            emptyList(), listOf("tanggal" to "yyyy-MM-dd, atau kemarin; kosong berarti hari ini.")))
+        a.put(fn("kebiasaan_centang", "Mencentang (atau membatalkan centang) satu kebiasaan sebagai selesai. Hanya atas permintaan langsung pengguna. Bisa dibatalkan dengan batalkan_terakhir.",
+            listOf("kebiasaan" to "Nama kebiasaan atau nomornya, misalnya olahraga."),
+            listOf("tanggal" to "yyyy-MM-dd, atau kemarin; kosong berarti hari ini.", "selesai" to "ya (bawaan) atau tidak untuk membatalkan centang.")))
+        a.put(fn("kebiasaan_tambah", "Menambah kebiasaan baru ke Asta Kebiasaan, hanya atas permintaan langsung pengguna.",
+            listOf("nama" to "Nama kebiasaan, misalnya Minum air 8 gelas."),
+            listOf("kategori" to "Kesehatan, Produktivitas, Pengembangan diri, atau lainnya.", "hari" to "Hari tertentu, misalnya senin rabu jumat, hari kerja, atau akhir pekan; kosong berarti setiap hari.",
+                "kuota" to "Berapa kali seminggu (1 sampai 7), bila harinya bebas; menggantikan hari.", "jam" to "Jam pengingat harian, misalnya 07.30; kosong berarti tanpa pengingat.")))
+        a.put(fn("kebiasaan_streak", "Streak (beruntun) satu kebiasaan atau semua kebiasaan di Asta Kebiasaan.",
+            emptyList(), listOf("kebiasaan" to "Nama kebiasaan; kosong berarti semua.")))
+        a.put(fn("kebiasaan_statistik", "Statistik keberhasilan kebiasaan: rata-rata, hari sempurna, kebiasaan terbaik dan yang perlu perhatian.",
+            emptyList(), listOf("periode" to "minggu (bawaan) atau bulan.")))
+        a.put(fn("kebiasaan_catatan", "Membaca atau menambah catatan harian di Asta Kebiasaan. Tanpa teks berarti membaca.",
+            emptyList(), listOf("tanggal" to "yyyy-MM-dd; kosong berarti hari ini.", "teks" to "Isi catatan yang ditambahkan.")))
+        a.put(fn("kebiasaan_buka", "Membuka aplikasi Asta Kebiasaan di layar pengguna."))
         a.put(fn("daftar_kontak", "Daftar nama kontak di Kontak Asta yang boleh ditelepon lewat WhatsApp."))
         a.put(fn("telepon_whatsapp", "Memulai panggilan WhatsApp ke kontak di Kontak Asta. Pengguna diminta menyetujui dulu. Tidak bisa mengakhiri panggilan.",
             listOf("nama" to "Nama kontak."), listOf("jenis" to "suara (bawaan) atau video.")))
@@ -225,6 +241,13 @@ object Alat {
                 args.optString("tanggal"), args.optString("lembar"))
             "keuangan_ekspor" -> Keuangan.ekspor(ctx)
             "keuangan_buka" -> Keuangan.buka(ctx)
+            "kebiasaan_hari_ini" -> Kebiasaan.hariIni(ctx, args.optString("tanggal"))
+            "kebiasaan_centang" -> Kebiasaan.centang(ctx, args.optString("kebiasaan"), args.optString("tanggal"), args.optString("selesai"))
+            "kebiasaan_tambah" -> Kebiasaan.tambah(ctx, args.optString("nama"), args.optString("kategori"), args.optString("hari"), args.optString("kuota"), args.optString("jam"))
+            "kebiasaan_streak" -> Kebiasaan.streak(ctx, args.optString("kebiasaan"))
+            "kebiasaan_statistik" -> Kebiasaan.statistik(ctx, args.optString("periode"))
+            "kebiasaan_catatan" -> Kebiasaan.catatan(ctx, args.optString("tanggal"), args.optString("teks"))
+            "kebiasaan_buka" -> Kebiasaan.buka(ctx)
             "daftar_kontak" -> KontakAsta.daftarTeks(ctx)
             "telepon_whatsapp" -> KontakAsta.teleponWhatsApp(ctx, args.optString("nama"), args.optString("jenis").trim().lowercase(Locale.ROOT) == "video")
             "buat_file" -> Berkas.buat(ctx, args.optString("nama"), args.optString("isi"), args.optString("format"))

@@ -25,6 +25,7 @@
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="id.asta.keuangan" />
+        <package android:name="id.asta.kebiasaan" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
