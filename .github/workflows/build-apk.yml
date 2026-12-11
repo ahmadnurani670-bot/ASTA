@@ -1,4 +1,3 @@
-
 name: Bangun APK Asta
 
 on:
@@ -7,6 +6,7 @@ on:
     paths:
       - 'android/**'
       - 'keuangan/**'
+      - 'kebiasaan/**'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -30,36 +30,47 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Bangun APK Asta
+      - name: Bangun APK
         working-directory: android
         run: gradle assembleDebug --no-daemon
 
-      - name: Siapkan kunci tanda tangan Asta Keuangan
-        run: cp android/app/asta-debug.keystore keuangan/app/asta-debug.keystore
-
+      # Asta Keuangan memakai kunci tanda tangan yang sama dengan Asta (asta-debug.keystore).
+      # Asta hanya melayani Asta Keuangan kalau tanda tangan keduanya cocok, jadi jangan diganti terpisah.
       - name: Bangun APK Asta Keuangan
         working-directory: keuangan
         run: gradle assembleDebug --no-daemon
 
-      - name: Simpan APK Asta
+      - name: Bangun APK Asta Kebiasaan
+        working-directory: kebiasaan
+        run: gradle assembleDebug --no-daemon
+
+      - name: Simpan APK sebagai artefak
         uses: actions/upload-artifact@v4
         with:
           name: Asta-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Simpan APK Asta Keuangan
+      - name: Simpan APK Asta Keuangan sebagai artefak
         uses: actions/upload-artifact@v4
         with:
           name: Asta-Keuangan-APK
           path: keuangan/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Terbitkan ke Releases
+      - name: Simpan APK Asta Kebiasaan sebagai artefak
+        uses: actions/upload-artifact@v4
+        with:
+          name: Asta-Kebiasaan-APK
+          path: kebiasaan/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Terbitkan ke Releases (tautan unduh langsung)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Asta.apk
           cp keuangan/app/build/outputs/apk/debug/app-debug.apk AstaKeuangan.apk
-          gh release view terbaru >/dev/null 2>&1 || gh release create terbaru --title "Asta (terbaru)" --notes "APK Asta dan Asta Keuangan terbaru."
-          gh release upload terbaru Asta.apk AstaKeuangan.apk --clobber
+          cp kebiasaan/app/build/outputs/apk/debug/app-debug.apk AstaKebiasaan.apk
+          gh release view terbaru >/dev/null 2>&1 || gh release create terbaru --title "Asta (terbaru)" --notes "APK Asta, Asta Keuangan, dan Asta Kebiasaan terbaru, dibangun otomatis."
+          gh release upload terbaru Asta.apk AstaKeuangan.apk AstaKebiasaan.apk --clobber
