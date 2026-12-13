@@ -81,6 +81,7 @@ class LaporanJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         Thread {
             try {
+                Db.dapat(applicationContext).jalankanBerulang()
                 Otomatis.jalankan(applicationContext)
             } catch (e: Exception) {
                 // dicoba lagi pada jadwal berikutnya

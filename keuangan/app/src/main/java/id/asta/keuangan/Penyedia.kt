@@ -17,7 +17,7 @@ import java.time.LocalDate
  * Hanya Asta (paket id.asta.app dengan tanda tangan yang sama) yang dilayani. Pemeriksaan dilakukan di sini,
  * bukan lewat izin manifes, supaya tetap bekerja berapa pun urutan pemasangan kedua aplikasi.
  *
- * Perintah: lembar, laporan, daftar, tambah, hapus, ekspor. Semua parameter berupa String.
+ * Perintah: lembar, laporan, daftar, tambah (pengeluaran atau pemasukan), hapus, ekspor, arus, target, setor. Semua parameter berupa String.
  * Jawaban: ok (Boolean), teks (String), id (Long, hanya untuk tambah).
  */
 class Penyedia : ContentProvider() {
@@ -77,6 +77,15 @@ class Penyedia : ContentProvider() {
                     val id = e.getString("id")?.toLongOrNull() ?: return galat("Nomor pengeluaran tidak valid.")
                     if (db.hapus(id)) sukses("Pengeluaran #$id dihapus.") else galat("Pengeluaran #$id tidak ditemukan.")
                 }
+                "arus" -> {
+                    val (lid, salah) = lembarBaca(db, e.getString("lembar"))
+                    if (salah != null) galat(salah) else sukses(Arus.teks(db, lid, lid?.let { db.namaLembar(it) }))
+                }
+                "target" -> sukses(
+                    if (db.semuaTarget().isEmpty()) "Belum ada target tabungan."
+                    else db.semuaTarget().joinToString("\n") { "#" + it.id + " " + Tabung.teks(it) }
+                )
+                "setor" -> setor(db, e)
                 "ekspor" -> {
                     val h = Ekspor.simpan(ctx)
                     if (h.ok) sukses(h.pesan) else galat(h.pesan)
@@ -120,6 +129,16 @@ class Penyedia : ContentProvider() {
         return sukses(Laporan.daftarTeks(db, p, lid, 30))
     }
 
+    private fun setor(db: Db, e: Bundle): Bundle {
+        val kunci = e.getString("target") ?: ""
+        val t = db.cariTarget(kunci) ?: return galat("Target \"" + kunci + "\" tidak ditemukan. " + (if (db.semuaTarget().isEmpty()) "Belum ada target." else "Target yang ada: " + db.semuaTarget().joinToString(", ") { it.nama } + "."))
+        val n = Uang.baca(e.getString("jumlah") ?: "") ?: return galat("Jumlah tidak valid. Isi angka rupiah lebih dari nol.")
+        val tarik = (e.getString("arah") ?: "").trim().lowercase() in listOf("tarik", "kurang", "keluar")
+        if (!db.setor(t.id, if (tarik) -n else n)) return galat("Gagal memperbarui target.")
+        val baru = db.cariTarget("#" + t.id) ?: t
+        return sukses((if (tarik) "Ditarik " else "Disetor ") + Uang.rp(n) + (if (tarik) " dari " else " ke ") + t.nama + ". " + Tabung.teks(baru), t.id)
+    }
+
     private fun tambah(db: Db, e: Bundle): Bundle {
         val jumlah = Uang.baca(e.getString("jumlah") ?: "") ?: return galat("Jumlah tidak valid. Isi angka rupiah lebih dari nol.")
         val tglMentah = e.getString("tanggal")
@@ -128,14 +147,16 @@ class Penyedia : ContentProvider() {
         val lid = db.idLembar(namaLembar) ?: return galat("Lembar \"" + namaLembar + "\" tidak ada. " + daftarLembar(db))
         val kategori = db.bersihKategori(e.getString("kategori") ?: "")
         val catatan = e.getString("catatan") ?: ""
-        val id = db.tambah(lid, tgl, jumlah, kategori, catatan)
-        if (id <= 0) return galat("Gagal menyimpan pengeluaran.")
+        val masuk = (e.getString("jenis") ?: "").trim().lowercase() in listOf("masuk", "pemasukan")
+        val id = db.tambah(lid, tgl, jumlah, kategori, catatan, masuk)
+        if (id <= 0) return galat("Gagal menyimpan " + (if (masuk) "pemasukan." else "pengeluaran."))
 
         val hariIni = LocalDate.now()
         val bulan = Laporan.buat("bulan", hariIni)
-        val teks = "Tercatat #" + id + ": " + Uang.rp(jumlah) + ", " + kategori + (if (catatan.isBlank()) "" else " (" + catatan.trim() + ")") +
+        val teks = (if (masuk) "Pemasukan tercatat #" else "Tercatat #") + id + ": " + Uang.rp(jumlah) + ", " + kategori + (if (catatan.isBlank()) "" else " (" + catatan.trim() + ")") +
             ", " + Tgl.penuh(tgl) + ", lembar " + db.namaLembar(lid) + ". " +
-            "Total " + Tgl.bulanTahun(hariIni) + " di lembar ini: " + Uang.rp(db.total(lid, bulan.awal, bulan.akhir)) + "."
+            (if (masuk) "Pemasukan " else "Total pengeluaran ") + Tgl.bulanTahun(hariIni) + " di lembar ini: " +
+            Uang.rp(if (masuk) db.totalMasuk(lid, bulan.awal, bulan.akhir) else db.total(lid, bulan.awal, bulan.akhir)) + "."
         return sukses(teks, id)
     }
 }

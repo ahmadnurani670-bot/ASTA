@@ -45,7 +45,7 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         val app = applicationContext
-        Thread { try { Otomatis.jalankan(app) } catch (e: Exception) { } }.start()
+        Thread { try { db.jalankanBerulang(); Otomatis.jalankan(app) } catch (e: Exception) { }; runOnUiThread { bangun() } }.start()
     }
 
     override fun onResume() {
@@ -91,9 +91,24 @@ class MainActivity : Activity() {
         kartu.addView(buatTeks(Uang.rp(db.total(lembarId, pBulan.awal, pBulan.akhir)), 28f, Warna.TEKS, true))
         kartu.addView(baris2("Minggu ini", Uang.rp(db.total(lembarId, pMinggu.awal, pMinggu.akhir))))
         kartu.addView(baris2("Hari ini", Uang.rp(db.total(lembarId, pHari.awal, pHari.akhir))))
+        val masukBulan = db.totalMasuk(lembarId, pBulan.awal, pBulan.akhir)
+        if (masukBulan > 0) {
+            kartu.addView(baris2("Pemasukan bulan ini", Uang.rp(masukBulan)))
+            val sel = masukBulan - db.total(lembarId, pBulan.awal, pBulan.akhir)
+            kartu.addView(baris2(if (sel >= 0) "Surplus bulan ini" else "Defisit bulan ini", Uang.rp(Math.abs(sel))))
+        }
         isi.addView(kartu, paramLebar(16))
 
-        isi.addView(buatTombol("+ Catat pengeluaran", true) { form(null) }, paramLebar(16))
+        val catat = LinearLayout(this)
+        catat.orientation = LinearLayout.HORIZONTAL
+        catat.addView(buatTombol("+ Pengeluaran", true) { form(null, false) }, paramBagi())
+        catat.addView(buatTombol("+ Pemasukan") { form(null, true) }, paramBagi(0))
+        isi.addView(catat, paramLebar(16))
+        val aksi0 = LinearLayout(this)
+        aksi0.orientation = LinearLayout.HORIZONTAL
+        aksi0.addView(buatTombol("Arus kas") { startActivity(Intent(this, ArusActivity::class.java).putExtra("lembar", lembarId)) }, paramBagi())
+        aksi0.addView(buatTombol("Rencana") { startActivity(Intent(this, RencanaActivity::class.java).putExtra("lembar", lembarId)) }, paramBagi(0))
+        isi.addView(aksi0, paramLebar(8))
         val aksi = LinearLayout(this)
         aksi.orientation = LinearLayout.HORIZONTAL
         aksi.addView(buatTombol("Laporan") {
@@ -107,7 +122,7 @@ class MainActivity : Activity() {
         isi.addView(buatTeks("Terbaru", 16f, Warna.CYAN, true), paramLebar(20))
         val daftar = db.terbaru(lembarId, 60)
         if (daftar.isEmpty()) {
-            isi.addView(buatTeks("Belum ada pengeluaran di lembar ini. Ketuk \"+ Catat pengeluaran\", atau minta Asta: \"catat makan siang 25 ribu\".", 14f, Warna.REDUP))
+            isi.addView(buatTeks("Belum ada catatan di lembar ini. Ketuk \"+ Pengeluaran\" atau \"+ Pemasukan\", atau minta Asta: \"catat makan siang 25 ribu\".", 14f, Warna.REDUP))
             return
         }
         var tanggalTerakhir = ""
@@ -142,11 +157,11 @@ class MainActivity : Activity() {
         kiri.addView(buatTeks(t.kategori, 15f, Warna.TEKS, true))
         if (t.catatan.isNotBlank()) kiri.addView(buatTeks(t.catatan, 13f, Warna.REDUP))
         b.addView(kiri, LinearLayout.LayoutParams(0, -2, 1f))
-        b.addView(buatTeks(Uang.rp(t.jumlah), 15f, Warna.AMBER, true))
-        b.setOnClickListener { form(t) }
+        b.addView(buatTeks((if (t.masuk) "+ " else "") + Uang.rp(t.jumlah), 15f, if (t.masuk) Warna.CYAN else Warna.AMBER, true))
+        b.setOnClickListener { form(t, t.masuk) }
         b.setOnLongClickListener {
             AlertDialog.Builder(this)
-                .setMessage("Hapus " + Uang.rp(t.jumlah) + " (" + t.kategori + ")?")
+                .setMessage("Hapus " + (if (t.masuk) "pemasukan " else "") + Uang.rp(t.jumlah) + " (" + t.kategori + ")?")
                 .setPositiveButton("Hapus") { _, _ -> db.hapus(t.id); bangun() }
                 .setNegativeButton("Batal", null)
                 .show()
@@ -226,7 +241,7 @@ class MainActivity : Activity() {
     }
 
     /** Formulir catat atau ubah satu pengeluaran. Tetap terbuka kalau isiannya belum valid. */
-    private fun form(t: Transaksi?) {
+    private fun form(t: Transaksi?, masuk: Boolean) {
         val kolom = LinearLayout(this)
         kolom.orientation = LinearLayout.VERTICAL
         kolom.setPadding(dp(20), dp(8), dp(20), 0)
@@ -237,7 +252,7 @@ class MainActivity : Activity() {
         if (t != null) eJumlah.setText(t.jumlah.toString())
 
         val eKat = AutoCompleteTextView(this)
-        eKat.hint = "Kategori"
+        eKat.hint = if (masuk) "Kategori (Gaji, Bonus, Hadiah, ...)" else "Kategori"
         eKat.setSingleLine(true)
         eKat.threshold = 0
         eKat.setAdapter(ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, db.kategori()))
@@ -265,7 +280,7 @@ class MainActivity : Activity() {
         kolom.addView(bTgl, paramLebar(12))
 
         val dlg = AlertDialog.Builder(this)
-            .setTitle(if (t == null) "Catat pengeluaran" else "Ubah pengeluaran")
+            .setTitle((if (t == null) "Catat " else "Ubah ") + (if (masuk) "pemasukan" else "pengeluaran"))
             .setView(kolom)
             .setPositiveButton("Simpan", null)
             .setNegativeButton("Batal", null)
@@ -279,7 +294,7 @@ class MainActivity : Activity() {
             }
             val kat = eKat.text.toString()
             val cat = eCatatan.text.toString()
-            if (t == null) db.tambah(lembarId, tgl, jumlah, kat, cat) else db.ubah(t.id, t.lembarId, tgl, jumlah, kat, cat)
+            if (t == null) db.tambah(lembarId, tgl, jumlah, kat, cat, masuk) else db.ubah(t.id, t.lembarId, tgl, jumlah, kat, cat, masuk)
             dlg.dismiss()
             bangun()
         }

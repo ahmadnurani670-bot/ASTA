@@ -105,3 +105,12 @@ Asta memakai `ContentResolver.call()` ke `id.asta.kebiasaan.data`; Penyedia meme
 Izin di layar Izin Asta untuk "Asta Kebiasaan": **tingkat 1** membaca, **tingkat 2** mencentang, menambah kebiasaan, dan menulis catatan.
 Alat Gemini: `kebiasaan_hari_ini`, `kebiasaan_centang`, `kebiasaan_tambah`, `kebiasaan_streak`, `kebiasaan_statistik`, `kebiasaan_catatan`, `kebiasaan_buka`.
 Build lokal: `cd kebiasaan && gradle assembleDebug`. Kedua aplikasi harus dipasang dari build yang sama (kunci tanda tangan sama).
+
+## Asta Keuangan: pemasukan, arus kas, berulang, dan tabungan (v1.1)
+
+- **Pemasukan**: tombol "+ Pemasukan" (gaji, bonus, hadiah, dll.). Disimpan di daftar yang sama dengan penanda masuk/keluar. Laporan dan daftar pengeluaran lama tidak berubah dan tetap hanya menghitung pengeluaran; data lama otomatis dianggap pengeluaran.
+- **Arus kas**: saldo (pemasukan dikurangi pengeluaran tercatat, tanpa saldo awal), 6 bulan terakhir, surplus atau defisit.
+- **Berulang otomatis**: tiap bulan (tanggal 31 berarti akhir bulan) atau tiap minggu; dicatat sendiri saat aplikasi dibuka dan oleh pekerjaan latar tiap beberapa jam, termasuk yang terlewat.
+- **Target tabungan**: setor atau tarik manual, progres, perkiraan tercapai dari laju menabung, dan kebutuhan per bulan bila ada tenggat. Setoran tidak otomatis memotong saldo.
+- Ekspor Excel masih hanya memuat pengeluaran.
+- Alat Asta baru: `keuangan_arus`, `keuangan_target`, `keuangan_setor`; `keuangan_catat` menerima `jenis` masuk.

@@ -29,6 +29,8 @@
         </activity>
 
         <activity android:name=".LaporanActivity" android:exported="false" />
+        <activity android:name=".ArusActivity" android:exported="false" />
+        <activity android:name=".RencanaActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
         <!-- Pintu data untuk Asta. Tanpa izin khusus; Penyedia sendiri memeriksa paket dan tanda tangan pemanggil. -->
         <provider

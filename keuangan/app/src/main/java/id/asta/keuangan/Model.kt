@@ -4,7 +4,7 @@ import java.time.LocalDate
 
 class Lembar(val id: Long, val nama: String)
 
-/** Satu pengeluaran. [tanggal] berformat yyyy-MM-dd (tanggal setempat), [jumlah] dalam rupiah. */
+/** Satu pengeluaran, atau pemasukan bila [masuk]. [tanggal] berformat yyyy-MM-dd (tanggal setempat), [jumlah] dalam rupiah. */
 class Transaksi(
     val id: Long,
     val lembarId: Long,
@@ -12,6 +12,7 @@ class Transaksi(
     val jumlah: Long,
     val kategori: String,
     val catatan: String,
+    val masuk: Boolean = false,
 )
 
 class LaporanTersimpan(val id: Long, val jenis: String, val kunci: String, val judul: String, val teks: String, val dibuat: Long)
