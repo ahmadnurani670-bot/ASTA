@@ -11,8 +11,8 @@ android {
         applicationId = "id.asta.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.9"
+        versionCode = 14
+        versionName = "1.10"
     }
 
     // Kunci tanda tangan tetap supaya APK baru bisa menimpa APK lama tanpa mencopot.

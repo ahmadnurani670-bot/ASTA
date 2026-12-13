@@ -138,7 +138,12 @@ object Alat {
         a.put(fn("keuangan_catat", "Mencatat satu pengeluaran ke Asta Keuangan. Hanya atas permintaan langsung pengguna. Bisa dibatalkan dengan batalkan_terakhir.",
             listOf("jumlah" to "Jumlah rupiah sebagai angka, misalnya 25000 untuk 25 ribu.", "kategori" to "Kategori, misalnya Makan, Transportasi, Belanja, Tagihan, Hiburan, Kesehatan, atau Lainnya."),
             listOf("catatan" to "Keterangan singkat, misalnya nasi goreng.", "tanggal" to "yyyy-MM-dd; kosong berarti hari ini.",
-                "lembar" to "Nama lembar; kosong berarti lembar pertama.")))
+                "lembar" to "Nama lembar; kosong berarti lembar pertama.", "jenis" to "keluar (bawaan, pengeluaran) atau masuk bila ini pemasukan seperti gaji, bonus, atau hadiah.")))
+        a.put(fn("keuangan_arus", "Saldo dan arus kas dari Asta Keuangan: pemasukan, pengeluaran, surplus atau defisit bulan ini dan bulan-bulan sebelumnya.",
+            emptyList(), listOf("lembar" to lembarKet)))
+        a.put(fn("keuangan_target", "Daftar target tabungan di Asta Keuangan dengan progres dan perkiraan kapan tercapai."))
+        a.put(fn("keuangan_setor", "Menyetor (atau menarik) uang ke satu target tabungan. Hanya atas permintaan langsung pengguna. Bisa dibatalkan dengan batalkan_terakhir.",
+            listOf("target" to "Nama atau nomor target.", "jumlah" to "Jumlah rupiah sebagai angka."), listOf("arah" to "setor (bawaan) atau tarik.")))
         a.put(fn("keuangan_ekspor", "Membuat berkas Excel dari seluruh data Asta Keuangan, satu sheet per lembar, disimpan di Unduhan/Asta Keuangan."))
         a.put(fn("keuangan_buka", "Membuka aplikasi Asta Keuangan di layar pengguna."))
         a.put(fn("kebiasaan_hari_ini", "Membaca kebiasaan di Asta Kebiasaan untuk satu hari: mana yang sudah dan belum dicentang, beserta streak. Satu-satunya sumber data kebiasaan pengguna.",
@@ -238,7 +243,10 @@ object Alat {
             "keuangan_daftar" -> Keuangan.daftar(ctx, args.optString("periode"), args.optString("dari"), args.optString("sampai"), args.optString("lembar"))
             "keuangan_lembar" -> Keuangan.lembar(ctx)
             "keuangan_catat" -> Keuangan.catat(ctx, args.optString("jumlah"), args.optString("kategori"), args.optString("catatan"),
-                args.optString("tanggal"), args.optString("lembar"))
+                args.optString("tanggal"), args.optString("lembar"), args.optString("jenis"))
+            "keuangan_arus" -> Keuangan.arus(ctx, args.optString("lembar"))
+            "keuangan_target" -> Keuangan.target(ctx)
+            "keuangan_setor" -> Keuangan.setor(ctx, args.optString("target"), args.optString("jumlah"), args.optString("arah"))
             "keuangan_ekspor" -> Keuangan.ekspor(ctx)
             "keuangan_buka" -> Keuangan.buka(ctx)
             "kebiasaan_hari_ini" -> Kebiasaan.hariIni(ctx, args.optString("tanggal"))

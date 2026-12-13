@@ -62,14 +62,37 @@ object Keuangan {
         return panggil(ctx, "lembar").teks
     }
 
-    fun catat(ctx: Context, jumlah: String, kategori: String, catatan: String, tanggal: String, lembar: String): String {
+    fun catat(ctx: Context, jumlah: String, kategori: String, catatan: String, tanggal: String, lembar: String, jenis: String = ""): String {
         periksa(ctx, true)?.let { return it }
-        if (jumlah.isBlank()) return "Jumlah pengeluaran kosong."
-        val h = panggil(ctx, "tambah", "jumlah" to jumlah, "kategori" to kategori, "catatan" to catatan, "tanggal" to tanggal, "lembar" to lembar)
+        if (jumlah.isBlank()) return "Jumlah kosong."
+        val h = panggil(ctx, "tambah", "jumlah" to jumlah, "kategori" to kategori, "catatan" to catatan, "tanggal" to tanggal, "lembar" to lembar, "jenis" to jenis)
         if (h.ok && h.id > 0) {
-            CatatanAsta.tulis(ctx, "Mencatat pengeluaran di Asta Keuangan: " + h.teks.take(100))
+            CatatanAsta.tulis(ctx, "Mencatat " + (if (jenis.trim().lowercase() in listOf("masuk", "pemasukan")) "pemasukan" else "pengeluaran") + " di Asta Keuangan: " + h.teks.take(100))
             val id = h.id
             Alat.catatUrung("pengeluaran #$id") { panggil(ctx, "hapus", "id" to id.toString()) }
+        }
+        return h.teks
+    }
+
+    fun arus(ctx: Context, lembar: String): String {
+        periksa(ctx, false)?.let { return it }
+        CatatanAsta.tulis(ctx, "Membaca arus kas Asta Keuangan")
+        return panggil(ctx, "arus", "lembar" to lembar).teks
+    }
+
+    fun target(ctx: Context): String {
+        periksa(ctx, false)?.let { return it }
+        return panggil(ctx, "target").teks
+    }
+
+    fun setor(ctx: Context, target: String, jumlah: String, arah: String): String {
+        periksa(ctx, true)?.let { return it }
+        if (target.isBlank() || jumlah.isBlank()) return "Nama target atau jumlah kosong."
+        val h = panggil(ctx, "setor", "target" to target, "jumlah" to jumlah, "arah" to arah)
+        if (h.ok) {
+            CatatanAsta.tulis(ctx, "Memperbarui target tabungan: " + h.teks.take(100))
+            val balik = if (arah.trim().lowercase() in listOf("tarik", "kurang", "keluar")) "" else "tarik"
+            Alat.catatUrung("setoran " + target) { panggil(ctx, "setor", "target" to target, "jumlah" to jumlah, "arah" to balik) }
         }
         return h.teks
     }
