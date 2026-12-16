@@ -35,6 +35,42 @@ class SetelanActivity : Activity() {
     private lateinit var sGelembung: Switch
     private lateinit var infoIzin: TextView
     private var mode = "Standar"
+    private lateinit var tOffline: android.widget.Button
+    private lateinit var infoModel: TextView
+
+    private fun segarkanOffline() {
+        val m = Offline.mode(this)
+        tOffline.text = "Mode offline: " + when (m) { "selalu" -> "selalu pakai model lokal"; "mati" -> "mati"; else -> "otomatis (saat tidak ada internet)" }
+        infoModel.text = when {
+            !ModelLokal.tersediaDiBuild -> "Build ini tidak menyertakan mesin model lokal. Hanya perintah dasar (jam, alarm, timer, catat) yang jalan offline."
+            ModelLokal.ada(this) -> "Model terpasang (" + ModelLokal.ukuranMb(this) + " MB)."
+            else -> "Model belum dipasang. Tanpa model, offline hanya paham: jam berapa, pasang alarm jam 7, timer 5 menit, catat ..."
+        }
+    }
+
+    private fun ganti() {
+        val urut = listOf("otomatis", "selalu", "mati")
+        val baru = urut[(urut.indexOf(Offline.mode(this)) + 1) % urut.size]
+        Setelan.simpanTeks(this, "mode_offline", baru)
+        Setelan.stempel(this)
+        segarkanOffline()
+    }
+
+    @Deprecated("API framework lama dipakai agar tanpa AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 91 || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val app = applicationContext
+        infoModel.text = "Menyalin model... 0 MB"
+        Thread {
+            val galat = ModelLokal.impor(app, uri) { mb -> runOnUiThread { infoModel.text = "Menyalin model... $mb MB" } }
+            runOnUiThread {
+                if (galat != null) Toast.makeText(this, galat, Toast.LENGTH_LONG).show()
+                segarkanOffline()
+            }
+        }.start()
+    }
 
     private fun kolom(isi: LinearLayout, label: String, hint: String, nilai: String, sandi: Boolean = false): EditText {
         isi.addView(buatTeks(label, 13f, Warna.REDUP), paramLebar(12))
@@ -101,6 +137,25 @@ class SetelanActivity : Activity() {
 
         infoIzin = buatTeks("", 12f, Warna.REDUP)
         isi.addView(infoIzin, paramLebar(8))
+
+        // ---- Mode offline ----
+        isi.addView(buatTeks("Mode offline", 16f, Warna.CYAN, true), paramLebar(20))
+        isi.addView(buatTeks("Tanpa internet, Asta memakai model kecil di ponsel untuk perintah ponsel dan data lokal (alarm, catatan, tugas, kalender, keuangan, kebiasaan). Pencarian web dan info terkini tetap butuh internet.", 12f, Warna.REDUP))
+        tOffline = buatTombol("") { ganti() }
+        isi.addView(tOffline, paramLebar(8))
+        infoModel = buatTeks("", 12f, Warna.REDUP)
+        isi.addView(infoModel, paramLebar(6))
+        isi.addView(buatTombol("Pilih berkas model (.litertlm)") {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            i.addCategory(Intent.CATEGORY_OPENABLE)
+            i.type = "*/*"
+            startActivityForResult(i, 91)
+        }, paramLebar(6))
+        isi.addView(buatTombol("Hapus model offline") {
+            ModelLokal.hapus(this)
+            segarkanOffline()
+        }, paramLebar(4))
+        segarkanOffline()
 
         isi.addView(buatTombol("Simpan") { simpan(); Toast.makeText(this, "Disimpan.", Toast.LENGTH_SHORT).show() }, paramLebar(16))
         isi.addView(buatTombol("Tes suara") {

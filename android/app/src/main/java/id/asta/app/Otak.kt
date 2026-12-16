@@ -151,6 +151,11 @@ object Otak {
         val app = ctx.applicationContext
         muat(app)
         batal = false
+        // Mode offline: tanpa internet (atau dipaksa "selalu") perintah dikerjakan oleh model lokal. Lampiran selalu butuh Gemini.
+        val modeOffline = Offline.mode(app)
+        if (lampiran == null && modeOffline != "mati" && (modeOffline == "selalu" || !Jaringan.ada(app))) {
+            return Offline.tanya(app, teks, saatAlat)
+        }
         val kunci = Setelan.kunciApi(app)
         if (kunci.isEmpty()) return "Kunci API Gemini belum diisi. Buka Setelan untuk memasukkannya."
 
@@ -178,7 +183,13 @@ object Otak {
             }
             isi.put("generationConfig", JSONObject().put("temperature", 0.8).put("maxOutputTokens", 8192))
 
-            val data = Gemini.panggil(kunci, model, isi)
+            val data = try {
+                Gemini.panggil(kunci, model, isi)
+            } catch (e: java.io.IOException) {
+                // Jaringan putus di tengah jalan: coba mode offline daripada langsung gagal.
+                if (lampiran == null && modeOffline != "mati") return Offline.tanya(app, teks, saatAlat, true)
+                throw e
+            }
             if (batal) return "Dibatalkan."
             val blok = data.optJSONObject("promptFeedback")?.optString("blockReason", "") ?: ""
             if (blok.isNotEmpty()) return "Permintaan itu diblokir oleh filter keamanan Gemini."

@@ -114,3 +114,19 @@ Build lokal: `cd kebiasaan && gradle assembleDebug`. Kedua aplikasi harus dipasa
 - **Target tabungan**: setor atau tarik manual, progres, perkiraan tercapai dari laju menabung, dan kebutuhan per bulan bila ada tenggat. Setoran tidak otomatis memotong saldo.
 - Ekspor Excel masih hanya memuat pengeluaran.
 - Alat Asta baru: `keuangan_arus`, `keuangan_target`, `keuangan_setor`; `keuangan_catat` menerima `jenis` masuk.
+
+## Mode offline (v1.11)
+
+Saat tidak ada internet, Asta tetap bisa mengerjakan perintah ponsel dan data lokal. Tiga lapis, berurutan:
+
+1. **Jalur cepat berbasis aturan** (`LokalAturan.cepat`), tanpa model dan tanpa internet: "jam berapa", "pasang alarm jam 7 pagi untuk olahraga", "timer 5 menit untuk teh", "catat beli telur".
+2. **Model lokal** (LiteRT-LM, berkas `.litertlm`): menerjemahkan perintah bebas menjadi SATU alat dari daftar aman (alarm, timer, pengingat, catatan, kalender, tugas, memori, keuangan, kebiasaan, buka aplikasi). Format keluaran sengaja sederhana (`ALAT: nama` + baris `kunci: nilai`) karena model kecil tidak andal memakai function calling. Alat di luar daftar, argumen wajib yang kurang, dan jam/waktu yang tidak masuk akal ditolak dengan pesan ramah. Tidak ada penghapusan, kirim pesan, telepon, atau pembuatan berkas saat offline.
+3. **Pesan jujur** bila perintah butuh internet (pencarian web, info terkini, lampiran).
+
+Pemilihan mode di Setelan: **otomatis** (online pakai Gemini, offline pakai model lokal; juga beralih bila koneksi putus di tengah permintaan), **selalu** model lokal, atau **mati**. Lampiran selalu memakai Gemini.
+
+Model tidak ikut di APK. Unduh sendiri berkas `.litertlm` (misalnya Gemma 3 1B atau Qwen2.5 1.5B dari organisasi `litert-community` di Hugging Face; sebagian model Gemma meminta login dan persetujuan lisensi di sana), lalu pilih lewat Setelan > "Pilih berkas model". Berkas disalin ke penyimpanan Asta, dimuat saat dibutuhkan, dan dilepas dari RAM setelah 3 menit menganggur. Ponsel 8 GB RAM fisik cocok untuk model sekitar 1-2 miliar parameter. RAM tambahan (virtual) tidak membantu.
+
+Suara: pengenalan suara offline bergantung pada paket bahasa Indonesia yang diunduh di aplikasi Google/Layanan suara ponsel; Asta meminta mode offline bila tidak ada internet. Suara Asta memakai TTS bawaan, yang butuh paket suara Indonesia terunduh.
+
+Build: pustaka model dipasang bila gradle tidak diberi `-Pasta.offline=false`. Workflow GitHub otomatis membangun ulang tanpa model lokal kalau pustakanya membuat build gagal (muncul peringatan di run). Mesin model memakai CPU (backend GPU/NPU belum dipakai).

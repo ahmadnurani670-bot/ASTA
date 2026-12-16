@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Mode offline memakai pustaka model LiteRT-LM. Bila pustakanya bermasalah saat build, bangun dengan -Pasta.offline=false:
+// Asta tetap jadi, tanpa model lokal (jalur cepat berbasis aturan tetap jalan).
+val offlineAktif = (project.findProperty("asta.offline") as String?) != "false"
+
 android {
     namespace = "id.asta.app"
     compileSdk = 34
@@ -11,8 +15,8 @@ android {
         applicationId = "id.asta.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "1.10"
+        versionCode = 15
+        versionName = "1.11"
     }
 
     // Kunci tanda tangan tetap supaya APK baru bisa menimpa APK lama tanpa mencopot.
@@ -31,11 +35,23 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main") {
+            java.srcDir(if (offlineAktif) "src/litert/java" else "src/kosong/java")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+dependencies {
+    if (offlineAktif) {
+        implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     }
 }

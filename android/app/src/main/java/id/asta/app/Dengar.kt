@@ -63,6 +63,8 @@ object Dengar {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            // Tanpa internet, minta pengenal suara memakai paket bahasa yang diunduh di ponsel (bila ada).
+            if (!Jaringan.ada(app)) i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             r.startListening(i)
         }
     }
