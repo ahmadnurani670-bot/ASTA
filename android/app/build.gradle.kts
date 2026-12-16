@@ -47,6 +47,9 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+        // Pustaka model dibangun dengan Kotlin yang lebih baru (metadata 2.4) daripada kompiler proyek (2.0.20).
+        // Tanpa ini kompiler menolak membaca kelasnya ("incompatible version of Kotlin").
+        if (offlineAktif) freeCompilerArgs += "-Xskip-metadata-version-check"
     }
 }
 
